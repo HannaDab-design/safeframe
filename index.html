@@ -671,6 +671,7 @@
   .w-actions .btn:not(.primary) { border-color: var(--line-strong); }
   :root[data-theme="light"] .w-actions .btn:not(.primary) { background: #FFFFFF; }
   .w-note { margin: 18px 0 0; font-size: 13px; font-weight: 400; color: var(--text-dim); }
+  .w-note.warn { color: var(--text-warn); }
   .w-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 204px)); gap: 12px; }
   .w-step {
     display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: var(--radius-card);
@@ -799,7 +800,7 @@
             <button class="btn primary" id="wStart">Start a check</button>
             <button class="btn" id="wSample">Try a sample Short</button>
           </div>
-          <p class="w-note">No account. Your files stay in this browser.</p>
+          <p class="w-note" id="wNote">No account. Your files stay in this browser.</p>
         </div>
         <div class="w-steps">
           <div class="w-step"><span class="n">01</span><b>Add</b><span>Vertical video + subtitles</span></div>
@@ -1579,6 +1580,12 @@
     t = Math.max(0, Math.floor((t || 0) + 0.0001));
     return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
   }
+  // Report times with a tenth of a second (0:00.9), so an issue at 0.9 s does not read as 0:00.
+  function fmtTimeT(t) {
+    const d = Math.max(0, Math.floor((t || 0) * 10 + 0.0001));
+    const s = Math.floor(d / 10);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '.' + (d % 10);
+  }
   const ext = (name) => (name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
   const isVideoFile = (f) => f.type.startsWith('video/') || ['mp4', 'mov', 'm4v', 'webm'].includes(ext(f.name));
   const isImageFile = (f) => f.type.startsWith('image/');
@@ -2035,7 +2042,19 @@
     else if (isImageFile(file)) loadImageFile(file);
     else setStatus('Use an image, or an MP4, MOV or WebM video', true, true);
   }
-  video.addEventListener('loadedmetadata', () => { renderBg(); draw(); scheduleCheck(); });
+  video.addEventListener('loadedmetadata', () => {
+    // Some WebM files (for example screen recordings) have no length in the file: duration is Infinity.
+    // Seeking far to the end makes the browser read the real length; then go back to the start.
+    if (video.duration === Infinity) { findingLength = true; video.currentTime = 1e101; return; }
+    renderBg(); draw(); scheduleCheck();
+  });
+  let findingLength = false;
+  video.addEventListener('durationchange', () => {
+    if (!findingLength || !isFinite(video.duration)) return;
+    findingLength = false;
+    video.currentTime = 0;
+    renderBg(); draw(); scheduleCheck();
+  });
   video.addEventListener('error', () => {
     if (!videoUrl) return;
     // The old report must not stay on screen for a file that cannot play.
@@ -2097,6 +2116,17 @@
   });
 
   // ---------- Drag & drop of any file ----------
+  let wNoteTimer = null;
+  function rejectFiles(files) {
+    const name = files[0].name;
+    const msg = `SafeFrame cannot read “${name}”. Use an MP4, MOV or WebM video, or an .srt or .vtt subtitle file.`;
+    if (document.body.classList.contains('show-welcome')) {
+      const n = $('wNote');
+      n.textContent = msg; n.classList.add('warn');
+      clearTimeout(wNoteTimer);
+      wNoteTimer = setTimeout(() => { n.textContent = 'No account. Your files stay in this browser.'; n.classList.remove('warn'); }, 6000);
+    } else setStatus(`Cannot read “${name}”: use a video or an .srt / .vtt file`, true, true);
+  }
   let dragDepth = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; frameWrap.classList.add('dragover'); $('wCard').classList.add('dragover'); });
   window.addEventListener('dragleave', () => {
@@ -2110,10 +2140,12 @@
     frameWrap.classList.remove('dragover');
     $('wCard').classList.remove('dragover');
     const files = [...(e.dataTransfer?.files || [])];
-    if (files.length) showWelcome(false);
     const font = files.find(isFontFile);
     const sub = files.find(isSubFile);
     const bg = files.find(f => isVideoFile(f)) || files.find(isImageFile);
+    // A file SafeFrame cannot read (for example a PDF): say so and stay where you are.
+    if (files.length && !font && !sub && !bg) { rejectFiles(files); return; }
+    if (files.length) showWelcome(false);
     if (font) loadFontFile(font);
     if (sub) loadSubFile(sub);
     if (bg) loadBgFile(bg);
@@ -2790,7 +2822,7 @@
     const skipped = (state.subs && state.subs.skipped) || [];
     if (skipped.length) {
       const n = skipped.length, order = skipped.filter(x => x.why === 'order');
-      const at = skipped.filter(x => x.start !== null).map(x => fmtTime(x.start));
+      const at = skipped.filter(x => x.start !== null).map(x => fmtTimeT(x.start));
       info.push({ title: `${n} ${n === 1 ? 'block' : 'blocks'} skipped`,
         detail: (order.length === n ? (n === 1 ? 'Its end time is before its start time' : 'Their end times are before their start times')
           : 'The time line could not be read') + (at.length ? ` · at ${at.join(', ')}` : '') });
@@ -2888,10 +2920,10 @@
       const rows = el('div', 'rows');
       for (const o of items) {
         if (pass) { rows.append(itemRow(o, 'ok')); continue; }
-        const row = itemRow(o, 'bad', o.t === null ? undefined : fmtTime(o.t), 'button');
+        const row = itemRow(o, 'bad', o.t === null ? undefined : fmtTimeT(o.t), 'button');
         row.type = 'button';
         row.dataset.key = o.key;
-        row.title = o.action === 'addSubs' ? 'Add a subtitle file' : o.t === null ? o.title : 'Jump to ' + fmtTime(o.t);
+        row.title = o.action === 'addSubs' ? 'Add a subtitle file' : o.t === null ? o.title : 'Jump to ' + fmtTimeT(o.t);
         row.classList.toggle('selected', o.key === selIssue);
         rows.append(row);
       }
@@ -3147,6 +3179,10 @@
     const first = report && report.issues.find(i => i.t !== null);
     if (first) selectIssue(selIssue || first.key, true);
     setStatus('Checked again', false, true);
+    // The report updates by itself, so show in the card that the check ran again.
+    const b = $('verdictMainBtn');
+    b.textContent = 'Checked'; b.disabled = true;
+    setTimeout(() => { b.disabled = false; renderReport(); }, 1200);
   });
   // Everything that belongs to one check: subtitles, headline, end card, ticks. Used by New check
   // and when a new video replaces the previous one, so nothing from the old check (or the sample) stays.
@@ -3300,7 +3336,7 @@ Try it this Sunday
     if (r.issues.length) {
       lines.push('Issues');
       for (const i of r.issues) {
-        lines.push(`- ${i.t === null ? '    ' : fmtTime(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTime).join(', ')})` : ''));
+        lines.push(`- ${i.t === null ? '      ' : fmtTimeT(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTimeT).join(', ')})` : ''));
         if (i.fix) lines.push(`         Fix: ${i.fix}`);
       }
       lines.push('');

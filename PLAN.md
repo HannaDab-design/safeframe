@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v34.html`. Następna wolna: `index_v35.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v35.html`. Następna wolna: `index_v36.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -30,6 +30,8 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 
 ### Wczytanie
 - Film MP4, MOV albo WebM. Obraz tylko przez kartę Background (w edycji) i w przykładzie. Obraz z dysku ma to samo sprawdzenie 9:16 / 1080 × 1920 co film (przykład nie, bo jego zdjęcie 446 × 792 zastępuje film 1080 × 1920).
+- Plik, którego SafeFrame nie czyta (np. PDF): komunikat „SafeFrame cannot read „…”. Use an MP4, MOV or WebM video, or an .srt or .vtt subtitle file.” Na ekranie powitalnym w miejscu notki pod przyciskami, w aplikacji na pasku u góry. Ekran się nie zmienia.
+- WebM bez zapisanej długości (np. nagranie ekranu): SafeFrame sam odczytuje prawdziwą długość, więc reguła „po końcu filmu” działa.
 - Napisy .srt albo .vtt: polskie znaki, CRLF i BOM, tagi `<v>` w VTT. Pusty albo zły plik: „No subtitles found in that file”, poprzednie napisy zostają. Blok z końcem przed początkiem albo z nieczytelnym czasem nie znika bez słowa: raport pokazuje „1 block skipped” z sekundą.
 - Nowy film zaczyna nowe sprawdzenie: znikają napisy, nagłówek, plansza i ptaszki z poprzedniego (commit `6e2431d`, sprawdzone na żywo 15.12). Napisy dodane przed pierwszym filmem zostają.
 - Uszkodzony film: raport znika, komunikat „This browser cannot play that video” zostaje.
@@ -61,7 +63,8 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 - Lista problemów w grupach, pod każdym podpowiedź „jak poprawić”. Klik: skok do sekundy, czerwona ramka i etykieta z liczbą na kadrze, zaznaczony wiersz. Na telefonie strona przewija się do kadru.
 - Czerwone kropki problemów na osi czasu.
 - Pasek u góry: „Covered: …” (tylko aplikacje, które zasłaniają tekst), „Outside safe frame” albo „Safe zones clear: YouTube, TikTok, Reels”.
-- Przycisk główny: przy Pass „Open checklist”, w przykładzie „Load fixed version”, w innych przypadkach „Check again”.
+- Przycisk główny: przy Pass „Open checklist”, w przykładzie „Load fixed version”, w innych przypadkach „Check again” (po kliknięciu na chwilę „Checked”, żeby było widać, że sprawdzenie poszło).
+- Czasy problemów z dziesiątą częścią sekundy: „0:00.9”, nie „0:00”.
 - „Download report”: plik `safeframe-report.txt` z wynikiem, problemami (z linią „Fix: …”), regułami, informacjami i checklistą.
 - „Export for editing” (pod przyciskami wyniku): pobiera `safeframe.json` i oczyszczony `<napisy>-clean.srt` (bloki po kolei, nowe numery, bez tagów i bez pominiętych bloków). JSON: ramka i strefa 250 / 340 / 90, plik (nazwa, wymiary, długość), wynik (werdykt, problemy z podpowiedzią i sekundami, zaliczone, informacje), napisy z czasami, styl napisów z liczbami (font, grubość, rozmiar px, kolor, dół bloku y, szerokość, tło, cień, obrys), nagłówek z animacją, plansza. Pod przyciskiem zdanie „SafeFrame does not change your video. It checks it.” Film bez napisów: tylko JSON.
 
@@ -107,17 +110,17 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 2. ~~Grupa File nie ma punktu w Checklist~~ – poprawione 15.12 (`b0c034c`).
 3. ~~Plansza Auto kontra szara informacja~~ – decyzja Hanny: informacja; Rules i Checklist mówią „once you mark it” (`b0c034c`).
 4. ~~Obraz bez sprawdzenia 9:16~~ – poprawione 15.12 (`d8b2394`). Ekran powitalny nadal przyjmuje tylko film.
-5. „Check again” przy własnym filmie nic nie robi (raport odświeża się sam).
+5. ~~„Check again” nic nie robi~~ – 16.12: przycisk na chwilę pokazuje „Checked”.
 6. „Headline under top bar”: chodzi o ramkę 250 px, nie o pasek platformy.
 7. Rozmiar „24 px” jest w Rules w grupie Subtitles, a w raporcie w grupie Safe zones.
 8. Manual w Rules i „Check yourself” w Checklist to dwie różne listy („First subtitle starts with the first word” kontra „First word not cut off”).
-9. Czasy w raporcie są ucinane do pełnej sekundy (problem w 0:00,9 pokazuje „0:00”).
+9. ~~Czasy ucinane do pełnej sekundy~~ – 16.12: „0:00.9”.
 10. Karta Animation (wejście nagłówka) zostaje z czasów edytora. Audytowi nie pomaga, ale nie przeszkadza, bo jest schowana.
 11. ~~„Block too short” i „Block too short to read” brzmią prawie tak samo~~ – decyzja Hanny 15.12: „Too few words” i „On screen too briefly”.
 
 **Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu).
 
-**Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). Zostało: film bez zapisanej długości (część WebM) wyłącza regułę „po końcu filmu”.
+**Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). WebM bez długości: poprawione 16.12.
 
 ## Repo i strona – stan
 
@@ -131,7 +134,7 @@ Punkty 1–2 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed ka�
 
 Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, obraz 9:16, uczciwa Checklist, podpowiedź „jak poprawić” przy każdym problemie, nowe nazwy „Too few words” / „On screen too briefly”, „Export for editing”.
 
-1. Drobne: komunikat po upuszczeniu PDF na ekranie powitalnym, „Check again” przy własnym filmie, WebM bez długości, czas z dziesiątą częścią sekundy, poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
+1. Drobne zrobione 16.12 (PDF, „Check again”, WebM bez długości, dziesiąte części sekundy). Zostały poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
 2. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
 3. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
 
