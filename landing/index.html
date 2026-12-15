@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeFrame – Check your Short before you post</title>
-<meta name="description" content="SafeFrame checks if the text in your vertical video stays clear of the YouTube Shorts, TikTok and Reels interface. Free, in your browser.">
+<meta name="description" content="SafeFrame shows where YouTube Shorts, TikTok and Reels cover the text in your vertical video. Free, in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 32'%3E%3Cpath fill='%238A3BE0' d='M0 0h8v4H4v4H0zM12 0h8v8h-4V4h-4zM0 24h4v4h4v4H0zM16 24h4v8h-8v-4h4zM8 12h4v8H8z'/%3E%3C/svg%3E">
 <style>
   /* SafeFrame landing. A brand surface (see ../CLAUDE.md → Welcome screen):
-     violet mark, the pink-to-blue gradient on "Short" and soft colour blobs are allowed here. */
+     the pink-to-blue gradient on "Short", soft colour, the moodboard photos and coral as a surface are allowed here. */
   /* Geist (OFL, landing/fonts/). JetBrains Mono comes from the app's fonts/ folder. */
   @font-face { font-family: "Geist"; src: url("fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -34,14 +34,11 @@
     --warn: #FF6F6F;
     --warn-ink: #000000;
     --info: #A3A0C2;
-    --brand-violet: #8A3BE0;
-    --glass-blur: blur(40px);
+    --navy: #151236;
+    --shadow-sel: 0 6px 18px -2px rgba(23, 31, 89, 0.16), 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-demo: 0 48px 96px -24px rgba(5, 3, 20, 0.85), 0 16px 32px -12px rgba(5, 3, 20, 0.6);
     --radius-card: 20px;
     --radius-row: 12px;
-    --blob-top: rgba(254, 190, 212, 0.22);
-    --blob-low: rgba(174, 242, 228, 0.16);
-    --blob-mid: rgba(216, 210, 255, 0.10);
-    --sky: var(--bg-panel);
     --font: "Geist", "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   }
@@ -59,11 +56,7 @@
     --text-dim: #6B6B6B;
     --text-accent: #3042EE;
     --info: #8A8A8A;
-    --glass-blur: none;
-    --blob-top: rgba(254, 190, 212, 0.7);
-    --blob-low: rgba(174, 242, 228, 0.55);
-    --blob-mid: rgba(216, 210, 255, 0.25);
-    --sky: #C5E5E3;
+    --shadow-demo: 0 40px 80px -24px rgba(23, 31, 89, 0.35), 0 12px 24px -12px rgba(23, 31, 89, 0.2);
   }
 
   * { box-sizing: border-box; }
@@ -74,13 +67,14 @@
   }
   a { color: inherit; }
   .wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 72px; }
-  .num { font-family: var(--mono); }
+  .dim { color: var(--text-dim); }
+  .mono { font-family: var(--mono); }
 
   /* Top bar */
   .top { display: flex; align-items: center; gap: 12px; height: 64px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
   .mark { width: 15px; height: 24px; flex: none; }
-  .mark .cn, .mark .ph { fill: var(--brand-violet); }
+  .mark .cn, .mark .ph { fill: var(--text); }
   .logo b { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
   .top .std { margin-left: auto; margin-right: 8px; font: 500 12px var(--mono); letter-spacing: 0.06em; color: var(--text-dim); }
 
@@ -103,129 +97,193 @@
   .btn:hover { border-color: var(--text-dim); }
   .btn.primary, :root[data-theme="light"] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.primary:hover { filter: brightness(1.12); }
+  .btn.ink, :root[data-theme="light"] .btn.ink { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+  .btn.ink:hover { filter: brightness(1.3); }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn.small { padding: 8px 16px; font-size: 14px; }
+  .link { font-size: 15px; font-weight: 500; text-decoration: none; color: var(--text-dim); }
+  .link:hover { color: var(--text); }
+  .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
-  /* Hero */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 48px; align-items: center; padding-top: 24px; padding-bottom: 96px; }
-  .eyebrow { margin: 0 0 16px; font: 500 13px var(--mono); letter-spacing: 0.06em; color: var(--text-accent); }
-  h1 { margin: 0; font-size: 72px; font-weight: 500; line-height: 1; letter-spacing: -0.045em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--info); }
+  .dot.bad { background: var(--warn); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: 500 11px var(--mono); letter-spacing: 0.04em; white-space: nowrap; }
+  .pill.bad { background: var(--warn); color: var(--warn-ink); }
+  .pill.ok { background: var(--accent); color: var(--accent-ink); }
+
+  h1, h2, h3 { font-weight: 500; }
+  h1 { margin: 0; font-size: 64px; line-height: 1.02; letter-spacing: -0.045em; }
   .grad {
     background: linear-gradient(92.7deg, #E1386F 25%, #3841ED 95%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .lead { margin: 24px 0 32px; max-width: 520px; font-size: 19px; color: var(--text-dim); }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .note { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 14px; color: var(--text-dim); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--info); }
-  .dot.ok { background: var(--accent); }
-  .dot.bad { background: var(--warn); }
+  h2 { margin: 0; font-size: 40px; line-height: 1.12; letter-spacing: -0.04em; }
+  h2 .dim { display: block; }
 
-  /* Hero picture: frame with safe zones and the report next to it */
-  .stage {
-    position: relative; overflow: hidden; border-radius: var(--radius-card);
-    border: 1px solid var(--line-glass); background: var(--sky);
-    display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px 28px; min-height: 600px;
-  }
-  .stage::before, .stage::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-  .stage::before { width: 900px; height: 900px; left: -160px; top: -320px; background: radial-gradient(closest-side, var(--blob-top), transparent); }
-  .stage::after { width: 760px; height: 760px; left: 0; top: 220px; background: radial-gradient(closest-side, var(--blob-low), var(--blob-mid) 60%, transparent); }
-  .frame {
-    position: relative; z-index: 1; width: 270px; aspect-ratio: 9 / 16; flex: none;
-    background: #0B0B0B url("../sample/mountain.jpg") center / cover; border-radius: 6px; overflow: hidden;
-    box-shadow: 0 20px 50px -12px rgba(23, 31, 89, 0.35);
-  }
-  /* Safe frame on 1080 × 1920: 250 top, 340 bottom, 90 sides. */
-  .safe { position: absolute; left: 8.33%; right: 8.33%; top: 13.02%; bottom: 17.71%; border: 1px dashed rgba(255, 255, 255, 0.6); }
-  .frame .lbl { position: absolute; font: 400 9px var(--mono); color: rgba(255, 255, 255, 0.85); }
-  .frame .lbl.t { left: 4px; top: calc(13.02% - 13px); }
-  .frame .lbl.b { left: 4px; bottom: calc(17.71% - 13px); }
-  .frame .lbl.s { left: calc(8.33% + 4px); top: calc(13.02% + 3px); }
-  .frame .head {
-    position: absolute; left: 14%; right: 14%; top: 22%; margin: 0;
-    font-size: 21px; font-weight: 700; line-height: 1.1; color: #FFFFFF; text-align: center; letter-spacing: -0.02em;
-  }
-  .frame .sub {
-    position: absolute; left: 16%; right: 16%; bottom: 12%; padding: 5px 6px;
-    font-size: 12px; font-weight: 600; line-height: 1.3; color: #FFFFFF; text-align: center;
-    background: rgba(0, 0, 0, 0.55); border-radius: 4px; outline: 2px solid var(--warn); outline-offset: 2px;
-  }
-  .frame .tag {
-    position: absolute; right: 8px; bottom: calc(12% + 52px); padding: 2px 6px; border-radius: 4px;
-    background: var(--warn); color: var(--warn-ink); font: 500 9px var(--mono); letter-spacing: 0.04em;
-  }
-  .report {
-    position: relative; z-index: 1; width: 196px; flex: none; padding: 16px; border-radius: 16px;
-    background: var(--bg-glass); border: 1px solid var(--line-glass);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  }
-  :root:not([data-theme="light"]) .report { background: rgba(21, 18, 54, 0.72); }
-  .report .k { margin: 0 0 4px; font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
-  .report .v { margin: 0 0 12px; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
-  .report ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .report li { display: grid; grid-template-columns: 8px 1fr; gap: 4px 8px; align-items: baseline; padding: 9px 10px; border-radius: 10px; background: var(--bg-row); font-size: 12px; line-height: 1.3; }
-  .report li .dot { align-self: center; }
-  .report li .t { grid-column: 2; font: 400 11px var(--mono); color: var(--text-dim); }
+  /* 1. Hero */
+  .hero { padding: 80px 0 0; }
+  .lead { margin: 20px 0 32px; max-width: 680px; font-size: 19px; color: var(--text-dim); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+
+  .shot { position: relative; overflow: hidden; margin-top: 64px; padding: 64px 64px 72px; border-radius: var(--radius-card); background: var(--navy); }
+  .shot .bg { position: absolute; inset: -60px; background: url("img/mood-car.jpg") center / cover; filter: blur(28px) saturate(1.15); opacity: 0.9; }
+  .shot img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: var(--shadow-demo); }
+  .shot .light { display: none; }
+  :root[data-theme="light"] .shot .light { display: block; }
+  :root[data-theme="light"] .shot .dark { display: none; }
+  /* Light: the same photo, but lighter, so the demo does not sit in a dark block. */
+  :root[data-theme="light"] .shot { background: #FFFFFF; }
+  :root[data-theme="light"] .shot .bg { opacity: 0.55; filter: blur(36px) saturate(1.2); }
+  :root[data-theme="light"] .shot img { border-color: rgba(21, 18, 54, 0.08); box-shadow: 0 48px 96px -24px rgba(23, 31, 89, 0.45), 0 16px 32px -12px rgba(23, 31, 89, 0.25); }
 
   /* Sections */
-  section { padding: 88px 0; border-top: 1px solid var(--line); }
-  h2 { margin: 0 0 12px; font-size: 44px; font-weight: 500; line-height: 1.05; letter-spacing: -0.04em; }
-  .intro { margin: 0 0 40px; max-width: 560px; font-size: 18px; color: var(--text-dim); }
-  .grid { display: grid; gap: 12px; }
-  .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card {
-    padding: 24px; border-radius: var(--radius-card); background: var(--bg-glass); border: 1px solid var(--line-glass);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  section { padding: 120px 0 0; }
+
+  /* 2. Checks: a flow line and three moving cards */
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 48px 0 24px; padding: 0; list-style: none; }
+  .flow li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+  .flow li:not(:last-child)::after { content: ""; flex: 1; height: 1px; margin: 0 24px; background: linear-gradient(90deg, var(--line-strong), var(--text-dim)); }
+  .flow .ic { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--bg-field); color: var(--text-dim); }
+  .flow li:last-child .ic { background: var(--accent); color: var(--accent-ink); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-glass); border-radius: var(--radius-card); overflow: hidden; background: var(--bg-glass); }
+  .cards > div { display: flex; flex-direction: column; min-width: 0; }
+  .cards > div + div { border-left: 1px solid var(--line-glass); }
+  .viz { position: relative; height: 300px; overflow: hidden; display: grid; place-items: center; }
+  .cap { margin: 0; padding: 24px 28px 28px; font-size: 17px; line-height: 1.45; color: var(--text-dim); }
+  .cap b { color: var(--text); font-weight: 500; }
+  .cap .mono { font-size: 15px; color: var(--text); }
+
+  /* Each card shows the issue first. On hover (or always on touch screens) it loops:
+     issue 0–40 %, fixed 47–85 %. */
+  @keyframes early { 0%, 40% { opacity: 1; } 47%, 85% { opacity: 0; } 92%, 100% { opacity: 1; } }
+  @keyframes late  { 0%, 40% { opacity: 0; } 47%, 85% { opacity: 1; } 92%, 100% { opacity: 0; } }
+  .late { opacity: 0; }
+  .cards > div { cursor: default; }
+  .play .early { animation: early 6s ease-in-out infinite; }
+  .play .late  { animation: late 6s ease-in-out infinite; }
+  .play .mini .bar { animation: barMove 6s ease-in-out infinite; }
+  .play .tl .end { animation: endGrow 6s ease-in-out infinite; }
+  .hint-row { margin: 16px 0 0; }
+  .hint { margin: 0; font-size: 13px; color: var(--text-dim); }
+  .stack { display: grid; }
+  .stack > * { grid-area: 1 / 1; justify-self: center; }
+
+  /* Card A: safe frame. The headline moves down into the bottom zone, then back. */
+  .frameviz { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .mini {
+    position: relative; width: 140px; aspect-ratio: 9 / 16; border-radius: 6px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 1px, transparent 1.6px) 0 0 / 9px 9px, #1E1A45;
+    border: 1px solid var(--line-strong);
   }
-  .card .n { display: block; margin-bottom: 20px; font: 500 13px var(--mono); color: var(--text-accent); }
-  .card h3 { margin: 0 0 6px; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
-  .card p { margin: 0; font-size: 15px; color: var(--text-dim); }
+  :root[data-theme="light"] .mini { background: radial-gradient(circle, rgba(21, 18, 54, 0.25) 1px, transparent 1.6px) 0 0 / 9px 9px, #FFFFFF; }
+  .mini .safe { position: absolute; left: 8.33%; right: 8.33%; top: 13.02%; bottom: 17.71%; border: 1px dashed var(--text-dim); }
+  .mini .lbl { position: absolute; left: -30px; font: 400 10px var(--mono); color: var(--text-dim); }
+  .mini .lbl.t { top: calc(13.02% - 7px); }
+  .mini .lbl.b { bottom: calc(17.71% - 7px); }
+  .mini .line { position: absolute; left: 0; right: 0; bottom: 17.71%; height: 2px; background: var(--warn); }
+  .mini .bar { position: absolute; left: 18%; right: 18%; top: 82%; height: 20px; border-radius: 4px; background: var(--text); }
+  .mini .bar i { position: absolute; inset: -4px; border-radius: 6px; border: 2px solid var(--warn); }
+  @keyframes barMove { 0%, 30% { top: 82%; } 45%, 85% { top: 22%; } 100% { top: 82%; } }
 
-  /* What it checks */
-  .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .check { display: flex; flex-direction: column; gap: 16px; }
-  .check .big { font: 400 30px/1.1 var(--mono); letter-spacing: -0.03em; }
-  .check .big small { font-size: 15px; color: var(--text-dim); letter-spacing: 0; }
-  .check.wide { grid-column: 1 / -1; }
-  .apps { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill { padding: 8px 16px; border-radius: 999px; background: var(--bg-field); font-size: 15px; font-weight: 500; }
-  .verdicts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .verdicts > span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--bg-row); font-size: 14px; }
+  /* Card B: subtitles. A long block, then a short one. */
+  .subs { width: 80%; }
+  .subs > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .subs .box { padding: 10px 14px; border-radius: 8px; background: #0B0B0B; color: #FFFFFF; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; }
+  .subs .early .box { box-shadow: 0 0 0 2px var(--warn); }
 
-  /* Privacy */
-  .privacy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-  .facts li { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: var(--radius-row); background: var(--bg-glass); border: 1px solid var(--line-glass); font-size: 16px; }
+  /* Card C: end card. 0.8 s (too short), then 1.8 s. */
+  .tl { width: 80%; display: flex; flex-direction: column; align-items: center; }
+  .tl .track { display: flex; gap: 4px; width: 100%; height: 44px; }
+  .tl .seg { flex: 1; border-radius: 6px; background: var(--bg-field); }
+  .tl .end { position: relative; flex: none; width: 14%; border-radius: 6px; background: var(--warn); }
+  .tl .end span { position: absolute; inset: 0; display: grid; place-items: center; font: 500 10px var(--mono); white-space: nowrap; }
+  .tl .end .early { color: var(--warn-ink); }
+  .tl .end .late { color: #FFFFFF; }
+  .tl .ticks { display: flex; justify-content: space-between; width: 100%; margin: 10px 0 28px; font: 400 10px var(--mono); color: var(--text-dim); }
+  @keyframes endGrow { 0%, 30% { width: 14%; background: var(--warn); } 45%, 85% { width: 32%; background: var(--accent); } 100% { width: 14%; background: var(--warn); } }
 
-  /* Last call */
+  /* 3. App safe zones */
+  .zones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  .zstage { position: relative; overflow: hidden; display: grid; place-items: center; padding: 56px 24px; border-radius: var(--radius-card); background: var(--navy); }
+  .zstage .bg { position: absolute; inset: -60px; background: url("img/mood-books.jpg") center / cover; filter: blur(22px) saturate(1.1); }
+  .zwrap { position: relative; z-index: 1; padding: 0 176px 0 0; }
+  .zframe {
+    position: relative; width: 252px; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 6px;
+    background: #0B0B0B url("../sample/mountain.jpg") center / cover; box-shadow: var(--shadow-demo);
+  }
+  /* Zone sizes from the app (1080 × 1920). */
+  .zone { position: absolute; background: rgba(21, 18, 54, 0.55); border: 1px dashed rgba(255, 255, 255, 0.8); transition: top .25s, height .25s; }
+  .zone.t { left: 0; right: 0; top: 0; }
+  .zone.r { right: 0; width: 8.33%; }
+  .zone.b { left: 0; right: 0; bottom: 0; height: 17.71%; }
+  .zframe .head-txt { position: absolute; left: 12%; right: 12%; top: 24%; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.1; color: #FFFFFF; text-align: center; letter-spacing: -0.02em; }
+  .zframe .sub { position: absolute; left: 14%; right: 14%; bottom: 10%; padding: 5px 6px; font-size: 11px; font-weight: 600; line-height: 1.3; color: #FFFFFF; text-align: center; background: rgba(0, 0, 0, 0.6); border-radius: 4px; box-shadow: 0 0 0 2px var(--warn); }
+  .note { position: absolute; left: calc(252px + 16px); display: flex; align-items: center; gap: 8px; font: 400 11px/1.3 var(--mono); color: #FFFFFF; white-space: nowrap; transition: top .25s; }
+  .note::before {
+    content: ""; width: 36px; height: 6px; flex: none; margin-left: -52px;
+    background: radial-gradient(circle at 2.5px 50%, #FFFFFF 2.5px, transparent 3px), linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) right center / calc(100% - 4px) 1px no-repeat;
+  }
+  .note b { padding: 2px 6px; border-radius: 4px; background: var(--warn); color: var(--warn-ink); font-weight: 500; }
+  .zones h2 { margin-bottom: 12px; }
+  .zones .intro { margin: 0 0 24px; max-width: 520px; font-size: 17px; color: var(--text-dim); }
+  .switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--bg-field); margin: 0 0 16px; }
+  .switch button { border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; background: transparent; font: 500 14px var(--font); color: var(--text-dim); white-space: nowrap; }
+  .switch button:hover { color: var(--text); }
+  .switch button.active { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-sel); }
+  .switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .zlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .zlist li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-row); background: var(--bg-glass); border: 1px solid var(--line-glass); font-size: 15px; }
+  .zlist li .n { margin-left: auto; font: 400 13px var(--mono); color: var(--text-dim); white-space: nowrap; }
+
+  /* Text only, as on Paper: thin lines, no boxes. */
+  .say { margin-top: 120px; padding: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .say-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .say-row > div { padding: 48px 56px 56px 0; }
+  .say-row > div + div { padding-left: 56px; border-left: 1px solid var(--line); }
+  .say h3 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  .say-row p { margin: 0; max-width: 420px; font-size: 17px; line-height: 1.55; color: var(--text-dim); }
+  .say-big { padding: 40px 0 72px; }
+  .say .k { margin: 0 0 24px; font-size: 17px; color: var(--text-dim); }
+  .say .big { margin: 0; max-width: 820px; font-size: 72px; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
+  .say .sub { margin: 32px 0 0; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--text-dim); }
+
+  /* Last call: a coral surface with the TV photo */
   .cta {
-    position: relative; overflow: hidden; text-align: center; padding: 72px 24px;
-    border-radius: var(--radius-card); border: 1px solid var(--line-glass); background: var(--sky);
+    position: relative; overflow: hidden;
+    margin-top: 120px; padding: 56px 48px; border-radius: var(--radius-card); background: var(--warn); color: var(--warn-ink);
   }
-  .cta::before { content: ""; position: absolute; width: 900px; height: 900px; left: 50%; top: -420px; transform: translateX(-50%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--blob-top), var(--blob-mid) 60%, transparent); }
-  .cta > * { position: relative; }
-  .cta .actions { justify-content: center; }
-  .cta .intro { margin: 0 auto 28px; }
+  .cta > div { position: relative; z-index: 1; max-width: 560px; }
+  .cta .k { margin: 0 0 16px; font: 500 12px var(--mono); letter-spacing: 0.06em; }
+  .cta h2 { font-size: 44px; }
+  .cta p { margin: 8px 0 28px; font-size: 18px; }
+  .cta img {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 55%; height: 100%; object-fit: cover; object-position: 60% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
 
-  footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 32px 0 40px; font-size: 14px; color: var(--text-dim); }
+  footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 40px 0; font-size: 14px; color: var(--text-dim); }
   footer .logo b { font-size: 16px; color: var(--text); }
   footer .grow { flex: 1; }
   footer a { text-decoration: none; }
   footer a:hover { color: var(--text); }
 
+  /* Reduced motion: no loops; each card shows its first state. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
   /* Medium windows */
   @media (max-width: 1200px) {
     .wrap { padding: 0 40px; }
-    .hero { grid-template-columns: minmax(0, 1fr) 440px; gap: 32px; }
-    h1 { font-size: 60px; }
-    .frame { width: 220px; }
-    .frame .head { font-size: 17px; }
-    .report { width: 170px; }
+    h1 { font-size: 56px; }
+    .zones { gap: 40px; }
+    .shot { padding: 40px 40px 48px; }
   }
   @media (max-width: 960px) {
-    .hero { grid-template-columns: 1fr; padding-bottom: 64px; }
-    .stage { min-height: 0; }
-    .privacy { grid-template-columns: 1fr; gap: 24px; }
+    .zones { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; }
+    .cards > div + div { border-left: 0; border-top: 1px solid var(--line-glass); }
   }
   /* Phone */
   @media (max-width: 640px) {
@@ -233,21 +291,43 @@
     .top { height: 60px; }
     .top .std, .top .open { display: none; }
     .top .theme-toggle { margin-left: auto; }
-    .hero { padding-top: 16px; padding-bottom: 48px; gap: 32px; }
-    h1 { font-size: 42px; }
-    .lead { font-size: 17px; margin: 18px 0 24px; }
-    .actions { flex-direction: column; }
+    .hero { padding-top: 40px; }
+    h1 { font-size: 40px; }
+    .lead { font-size: 17px; margin: 16px 0 24px; }
+    .actions { flex-direction: column; align-items: stretch; }
     .actions .btn { width: 100%; }
-    .stage { flex-direction: column; padding: 28px 20px; }
-    .frame { width: 220px; }
-    .report { width: 100%; max-width: 300px; }
-    section { padding: 56px 0; }
-    h2 { font-size: 32px; }
-    .intro { font-size: 16px; margin-bottom: 28px; }
-    .grid.three, .checks { grid-template-columns: 1fr; }
-    .card { padding: 20px; }
-    .card .n { margin-bottom: 12px; }
-    .cta { padding: 48px 20px; }
+    .actions .link { text-align: center; padding: 8px 0; }
+    .shot { margin-top: 40px; padding: 20px 16px 24px; }
+    .shot img { border-radius: 6px; }
+    section { padding-top: 80px; }
+    h2 { font-size: 30px; }
+    .say { margin-top: 80px; }
+    .say-row { grid-template-columns: 1fr; }
+    .say-row > div { padding: 28px 0; }
+    .say-row > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    .say-big { padding: 28px 0 40px; }
+    .say .big { font-size: 40px; }
+    .say .sub { font-size: 17px; margin-top: 20px; }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; margin: 32px 0 20px; }
+    .flow li:nth-child(2)::after { display: none; }
+    .flow li::after { margin: 0 12px !important; }
+    .viz { height: 280px; }
+    .mini { width: 120px; }
+    .cap { padding: 20px; font-size: 16px; }
+    .zstage { padding: 32px 12px; }
+    .zwrap { padding-right: 132px; }
+    .zframe { width: 180px; }
+    .zframe .head-txt { font-size: 14px; }
+    .zframe .sub { font-size: 9px; }
+    .note { left: calc(180px + 12px); font-size: 10px; white-space: normal; width: 120px; }
+    .note::before { width: 20px; margin-left: -32px; }
+    .switch { display: flex; }
+    .switch button { flex: 1; padding: 8px 6px; font-size: 13px; }
+    .cta { margin-top: 80px; padding: 28px 20px 160px; }
+    .cta h2 { font-size: 32px; }
+    .cta .btn { width: 100%; }
+    .cta img { top: auto; width: 100%; height: 180px;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
     footer { flex-direction: column; align-items: flex-start; gap: 8px; }
     footer .grow { display: none; }
   }
@@ -282,101 +362,120 @@
     </header>
 
     <main>
+      <!-- 1. Hero -->
       <div class="hero">
-        <div>
-          <p class="eyebrow">VERTICAL SHORTS · 9:16</p>
-          <h1>Check your <span class="grad">Short</span><br>before you post.</h1>
-          <p class="lead">The YouTube, TikTok and Reels interface covers parts of your video. SafeFrame shows if your text is under it, at the exact second. Then you fix it and post.</p>
-          <div class="actions">
-            <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
-            <a class="btn" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short</a>
-          </div>
-          <p class="note"><span class="dot"></span>Free. No account. Your files stay in this browser.</p>
+        <h1>Check your <span class="grad">Short</span><br>before you post.</h1>
+        <p class="lead">See where YouTube, TikTok and Reels cover your text. SafeFrame shows each issue at the exact second, so you can fix it before you post.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
+          <a class="link" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short →</a>
         </div>
-
-        <div class="stage" role="img" aria-label="A vertical video with the safe frame. The subtitle is too low, in the TikTok zone. The report says Needs fixes.">
-          <div class="frame">
-            <div class="safe"></div>
-            <span class="lbl t">250</span><span class="lbl b">340</span><span class="lbl s">90</span>
-            <p class="head">3 trails for your first summit</p>
-            <span class="tag">TIKTOK</span>
-            <div class="sub">Start early and take water with you</div>
-          </div>
-          <div class="report" aria-hidden="true">
-            <p class="k">Report</p>
-            <p class="v">Needs fixes</p>
-            <ul>
-              <li><span class="dot bad"></span><span>Subtitle under the TikTok caption</span><span class="t">0:04</span></li>
-              <li><span class="dot bad"></span><span>End card too short</span><span class="t">0:23 · 0.8 s</span></li>
-              <li><span class="dot"></span><span>Length</span><span class="t">0:24</span></li>
-            </ul>
-          </div>
+        <div class="shot">
+          <div class="bg" aria-hidden="true"></div>
+          <img class="dark" src="img/app-dark.jpg" width="1280" height="806" alt="The SafeFrame app with the sample Short. The report says Needs fixes, with 3 issues: headline under the top bar at 0:00, subtitle block too long at 0:11, too many lines at 0:18.">
+          <img class="light" src="img/app-light.jpg" width="1280" height="806" alt="" loading="lazy">
         </div>
       </div>
 
-      <section aria-labelledby="how">
-        <h2 id="how">Three steps</h2>
-        <p class="intro">You get the result before you post, not after the comments.</p>
-        <div class="grid three">
-          <div class="card"><span class="n">01</span><h3>Add</h3><p>Add your vertical video and its subtitles (.srt or .vtt).</p></div>
-          <div class="card"><span class="n">02</span><h3>Check</h3><p>See each issue at the exact second. Click it and the video jumps there.</p></div>
-          <div class="card"><span class="n">03</span><h3>Pass</h3><p>Fix the issues and check again. When you get Pass, post.</p></div>
-        </div>
-      </section>
-
+      <!-- 2. What SafeFrame checks -->
       <section aria-labelledby="checks">
-        <h2 id="checks">What SafeFrame checks</h2>
-        <p class="intro">Rules for a 1080 × 1920 video. Each rule gives Pass or an issue.</p>
-        <div class="checks">
-          <div class="card check">
-            <span class="big">250 / 340 / 90 <small>px</small></span>
-            <div><h3>Safe frame</h3><p>Text stays 250 px from the top, 340 px from the bottom and 90 px from the sides.</p></div>
-          </div>
-          <div class="card check">
-            <span class="big">≥ 24 <small>px</small></span>
-            <div><h3>Text size</h3><p>Text is large enough to read on a phone.</p></div>
-          </div>
-          <div class="card check">
-            <span class="big">3–8 <small>words</small> · ≤ 3 <small>lines</small></span>
-            <div><h3>Subtitle blocks</h3><p>Each subtitle block has 3 to 8 words and not more than 3 lines.</p></div>
-          </div>
-          <div class="card check">
-            <span class="big">≥ 1.5 <small>s</small></span>
-            <div><h3>End card</h3><p>The last card stays on screen long enough to read.</p></div>
-          </div>
-          <div class="card check wide">
-            <div><h3>App safe zones</h3><p>SafeFrame shows which app covers your text: the buttons on the side, the caption and the progress bar.</p></div>
-            <div class="apps"><span class="pill">YouTube Shorts</span><span class="pill">TikTok</span><span class="pill">Instagram Reels</span></div>
-            <div class="verdicts"><span><span class="dot ok"></span>Pass</span><span><span class="dot bad"></span>Needs fixes</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="privacy">
-        <div class="privacy">
+        <h2 id="checks">Three checks for every Short.<span class="dim">Each one gives Pass or an issue.</span></h2>
+        <p class="hint-row"><span class="hint" id="cardsHint">Move the pointer over a card to see the fix.</span></p>
+        <ol class="flow">
+          <li><span class="ic"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span>Add</li>
+          <li><span class="ic"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="1.5" width="7" height="11" rx="1"/></svg></span>Check</li>
+          <li><span class="ic"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l5-5M9 2l3 3-5 5-3-3z"/></svg></span>Fix</li>
+          <li><span class="ic"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg></span>Pass</li>
+        </ol>
+        <div class="cards">
           <div>
-            <h2 id="privacy">Your files stay in this browser</h2>
-            <p class="intro">SafeFrame does the check on your computer. Your video and subtitles do not go to a server.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="frameviz">
+                <div class="mini">
+                  <div class="safe"></div>
+                  <span class="lbl t">250</span><span class="lbl b">340</span>
+                  <div class="line early"></div>
+                  <div class="bar"><i class="early"></i></div>
+                </div>
+                <div class="stack"><span class="pill bad early">1 ISSUE · 0:06</span><span class="pill ok late">PASS</span></div>
+              </div>
+            </div>
+            <p class="cap"><b>Safe frame.</b> Text stays <span class="mono">250 / 340 / 90 px</span> from the edges and is <span class="mono">24 px</span> or larger.</p>
           </div>
-          <ul class="facts">
-            <li><span class="dot"></span>No upload</li>
-            <li><span class="dot"></span>No account</li>
-            <li><span class="dot"></span>Free to use</li>
-            <li><span class="dot"></span>Works on a computer and a phone</li>
-          </ul>
+          <div>
+            <div class="viz" aria-hidden="true">
+              <div class="subs stack">
+                <div class="early"><div class="box">Every Sunday I plan my week and I write it all down in one list</div><span class="pill bad">14 WORDS · LIMIT 8</span></div>
+                <div class="late"><div class="box">Every Sunday I plan my week</div><span class="pill ok">6 WORDS · PASS</span></div>
+              </div>
+            </div>
+            <p class="cap"><b>Subtitles.</b> Each block has <span class="mono">3–8</span> words and not more than <span class="mono">3</span> lines.</p>
+          </div>
+          <div>
+            <div class="viz" aria-hidden="true">
+              <div class="tl">
+                <div class="track"><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="end"><span class="early">0.8 s</span><span class="late">1.8 s</span></div></div>
+                <div class="ticks"><span>0:00</span><span>0:12</span><span>0:24</span></div>
+                <div class="stack"><span class="pill bad early">END CARD TOO SHORT</span><span class="pill ok late">END CARD · PASS</span></div>
+              </div>
+            </div>
+            <p class="cap"><b>End card.</b> The last card stays on screen <span class="mono">1.5 s</span> or longer.</p>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="go">
-        <div class="cta">
-          <h2 id="go">Check your next <span class="grad">Short</span>.</h2>
-          <p class="intro">Add a video and get Pass or a list of issues.</p>
-          <div class="actions">
-            <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
-            <a class="btn" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short</a>
+      <!-- 3. App safe zones -->
+      <section aria-labelledby="zones">
+        <div class="zones">
+          <div class="zstage" aria-hidden="true">
+            <div class="bg"></div>
+            <div class="zwrap">
+              <div class="zframe">
+                <div class="zone t" id="zTop"></div>
+                <div class="zone r" id="zSide"></div>
+                <div class="zone b"></div>
+                <p class="head-txt">How I plan my week in 5 minutes</p>
+                <div class="sub">Every Sunday I plan my week</div>
+              </div>
+              <span class="note" id="nTop"></span>
+              <span class="note" id="nSide">Action buttons</span>
+              <span class="note" style="top: calc(100% - 8% - 8px)"><b id="nBottom"></b></span>
+            </div>
+          </div>
+          <div>
+            <h2 id="zones">Which app covers your text?</h2>
+            <p class="intro">Each app puts its buttons, caption and tabs in a different place. SafeFrame shows the zones on your video.</p>
+            <div class="switch" role="group" aria-label="App">
+              <button type="button" data-app="shorts">YouTube Shorts</button>
+              <button type="button" data-app="tiktok" class="active">TikTok</button>
+              <button type="button" data-app="reels">Reels</button>
+            </div>
+            <ul class="zlist" id="zList"></ul>
           </div>
         </div>
       </section>
+
+      <section class="say" aria-label="Why SafeFrame">
+        <div class="say-row">
+          <div><h3>Issues at the exact second</h3><p>Click an issue and the video jumps there. Fix it, check again and post.</p></div>
+          <div><h3>One standard, three apps</h3><p>The same rules for YouTube Shorts, TikTok and Reels, in a 1080 × 1920 frame.</p></div>
+        </div>
+        <div class="say-big">
+          <p class="k">No more guessing</p>
+          <p class="big">Every app covers part of your Short.</p>
+          <p class="sub">A headline under the tabs or a subtitle under the caption is text that nobody reads. SafeFrame finds it before you post, not after the comments.</p>
+        </div>
+      </section>
+
+      <div class="cta">
+        <div>
+          <p class="k">NO UPLOAD · NO ACCOUNT · FREE</p>
+          <h2>Your files stay in this browser.</h2>
+          <p>Check your next Short before you post it.</p>
+          <a class="btn ink" href="https://safeframe-vert.vercel.app">Start a check</a>
+        </div>
+        <img src="img/mood-tv.jpg" width="300" height="300" alt="">
+      </div>
     </main>
 
     <footer>
@@ -407,6 +506,55 @@
       });
     });
     mark();
+  })();
+
+  // App zones, the same values as in the app (1080 × 1920 px).
+  (function () {
+    var H = 1920;
+    var APPS = {
+      shorts: { top: ['Top controls', 120], side: [840, 640], bottom: 'Title, channel and subscribe' },
+      tiktok: { top: ['Following / For You tabs', 150], side: [720, 720], bottom: 'Caption, username and sound' },
+      reels:  { top: ['Reels header', 200], side: [960, 560], bottom: 'Caption, username and audio' }
+    };
+    var pct = function (px) { return (px / H * 100) + '%'; };
+    var el = function (id) { return document.getElementById(id); };
+    function show(key) {
+      var a = APPS[key];
+      el('zTop').style.height = pct(a.top[1]);
+      el('zSide').style.top = pct(a.side[0]);
+      el('zSide').style.height = pct(a.side[1]);
+      el('nTop').textContent = a.top[0];
+      el('nTop').style.top = 'calc(' + pct(a.top[1] / 2) + ' - 8px)';
+      el('nSide').style.top = 'calc(' + pct(a.side[0] + a.side[1] / 2) + ' - 8px)';
+      el('nBottom').textContent = a.bottom;
+      el('zList').innerHTML =
+        '<li><span class="dot bad"></span>Subtitle under the ' + a.bottom.split(',')[0].toLowerCase() + '<span class="n">1580–1920 px</span></li>' +
+        '<li><span class="dot"></span>' + a.top[0] + '<span class="n">0–' + a.top[1] + ' px</span></li>' +
+        '<li><span class="dot"></span>Action buttons<span class="n">' + a.side[0] + '–' + (a.side[0] + a.side[1]) + ' px</span></li>';
+      document.querySelectorAll('.switch button').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.app === key);
+        b.setAttribute('aria-pressed', b.dataset.app === key);
+      });
+    }
+    document.querySelectorAll('.switch button').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.app); });
+    });
+    show('tiktok');
+  })();
+
+  // Check cards: play on hover; on touch screens they always play.
+  (function () {
+    var cards = document.querySelectorAll('.cards > div');
+    var canHover = window.matchMedia && matchMedia('(hover: hover)').matches;
+    if (!canHover) {
+      cards.forEach(function (c) { c.classList.add('play'); });
+      var h = document.getElementById('cardsHint'); if (h) h.hidden = true;
+      return;
+    }
+    cards.forEach(function (c) {
+      c.addEventListener('mouseenter', function () { c.classList.add('play'); });
+      c.addEventListener('mouseleave', function () { c.classList.remove('play'); });
+    });
   })();
 </script>
 </body>
