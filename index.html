@@ -2636,7 +2636,7 @@
     $('verdictSub').textContent = pass
       ? `Ready to post · ${rulesTxt} · video ${fmtTime(len)}`
       : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt} · video ${fmtTime(len)}`;
-    $('verdictMainBtn').textContent = pass ? 'Open checklist' : 'Check again';
+    $('verdictMainBtn').textContent = pass ? 'Open checklist' : isSample() ? 'Load fixed version' : 'Check again';
 
     const list = $('issueList');
     list.replaceChildren();
@@ -2888,11 +2888,12 @@
     checkSafety();
     const first = report && report.issues.find(i => i.t !== null);
     if (first) selectIssue(first.key, true);
-    else { time = 0; parked = false; draw(); }
+    else { parked = true; draw(); }   // show the finished headline and the first subtitle, not an empty 0:00
   }
   $('runCheckBtn').addEventListener('click', runCheck);
   $('verdictMainBtn').addEventListener('click', () => {
     if (report && !report.issues.length) { setTab('checklist'); return; }
+    if (isSample()) { loadFixedSample(); return; }
     checkSafety();
     const first = report && report.issues.find(i => i.t !== null);
     if (first) selectIssue(selIssue || first.key, true);
@@ -2978,6 +2979,55 @@ Try it this Sunday
     renderAll();
     runCheck();
   });
+
+  // The same sample after the fixes: headline below the top bar, long blocks split.
+  const isSample = () => !!(state.subs && state.subs.name === 'sample-short.srt');
+  const FIXED_SRT = `1
+00:00:00,300 --> 00:00:02,800
+Every Sunday I plan my week
+
+2
+00:00:02,800 --> 00:00:06,000
+It takes me five minutes, tops
+
+3
+00:00:06,000 --> 00:00:08,600
+First I write down three goals
+
+4
+00:00:08,600 --> 00:00:11,000
+Then I check my calendar
+
+5
+00:00:11,000 --> 00:00:12,500
+This one was a bit longer
+
+6
+00:00:12,500 --> 00:00:14,000
+so now it is split
+
+7
+00:00:14,000 --> 00:00:18,000
+Each goal gets one focus block
+
+8
+00:00:18,000 --> 00:00:21,000
+Morning focus, afternoon calls
+
+9
+00:00:21,000 --> 00:00:24,000
+Try it this Sunday
+`;
+  function loadFixedSample() {
+    pause();
+    selIssue = null;
+    set({ subs: { name: 'sample-short-fixed.srt', cues: parseSubs(FIXED_SRT) }, y: 420 });
+    shownSub = null;
+    parked = true;
+    renderAll();
+    runCheck();
+    setStatus('Fixed version loaded', false, true);
+  }
 
   // ---------- Download report ----------
   $('downloadBtn').addEventListener('click', () => {
