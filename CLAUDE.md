@@ -89,9 +89,12 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 ### Type
 
-- Interface and headings: **Space Grotesk**. All numbers (times, px, limits, counters), group titles and labels on the frame: **JetBrains Mono**.
-- Both fonts are included as woff2 files in the `fonts/` folder next to `index.html` (OFL licence), so the app works offline. No font downloads from the internet.
-- Sizes (from Figma text styles): Heading/L 28 (verdict), Heading/M 20, Section heading 15 bold, Body 13 medium, Label 12 secondary colour, Button 14 bold, Group title mono 11 uppercase +6% letter spacing secondary colour, Number mono 13, Small mono 11.
+- Interface and headings: **Geist** (since 15.12.2026; Space Grotesk was too heavy). The look follows the Paper website: light, tight headings, hierarchy by colour, not by weight.
+- Numbers only (times, px, limits, counters, sizes like `1080 × 1920`, labels on the frame): **JetBrains Mono**. Group titles, eyebrows and Auto / Manual tags use Geist.
+- **Space Grotesk** is a brand font only: the "SafeFrame" name in the top bars and the welcome headline. It also stays as a font choice for the video headline.
+- All three fonts are included as woff2 files in the `fonts/` folder next to `index.html` (OFL licence), so the app works offline. No font downloads from the internet.
+- Weights: body 400, buttons, tabs and headings 600, no 700 except the brand font. Headings have negative letter spacing (verdict −3%, section heading −1.5%).
+- Sizes (from Figma text styles): Heading/L 28 (verdict), Heading/M 20, Section heading 15 semibold, Body 13 regular, Label 12 secondary colour, Button 14 semibold, Group title 11 uppercase +4% letter spacing secondary colour, Number mono 13, Small mono 11.
 
 ### Words
 

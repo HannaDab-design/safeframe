@@ -112,7 +112,7 @@
   .pill.ok { background: var(--accent); color: var(--accent-ink); }
 
   h1, h2, h3 { font-weight: 500; }
-  h1 { margin: 0; font-size: 64px; line-height: 1.02; letter-spacing: -0.045em; }
+  h1 { margin: 0; max-width: 1000px; font-size: 64px; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
   .grad {
     background: linear-gradient(92.7deg, #E1386F 25%, #3841ED 95%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -122,7 +122,7 @@
 
   /* 1. Hero */
   .hero { padding: 80px 0 0; }
-  .lead { margin: 20px 0 32px; max-width: 680px; font-size: 19px; color: var(--text-dim); }
+  .lead { margin: 20px 0 32px; max-width: 680px; font-size: 19px; color: var(--text-dim); text-wrap: pretty; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 
   .shot { position: relative; overflow: hidden; margin-top: 64px; padding: 64px 64px 72px; border-radius: var(--radius-card); background: var(--navy); }
@@ -364,8 +364,8 @@
     <main>
       <!-- 1. Hero -->
       <div class="hero">
-        <h1>Check your <span class="grad">Short</span><br>before you post.</h1>
-        <p class="lead">See where YouTube, TikTok and Reels cover your text. SafeFrame shows each issue at the exact second, so you can fix it before you post.</p>
+        <h1>Check your <span class="grad">Short</span> before you post, so YouTube, TikTok and Reels never cover your text.</h1>
+        <p class="lead">SafeFrame shows each issue at the exact second. Fix it, check again and post with a Pass.</p>
         <div class="actions">
           <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
           <a class="link" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short →</a>
