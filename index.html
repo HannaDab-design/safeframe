@@ -2822,9 +2822,10 @@
       else passed.push({ group: 'File', title: 'Subtitle timing', detail: 'All blocks start before the video ends' });
     }
     // End card
-    const len = vidLen || fullLen();
+    // An image has no length of its own: use the end of the subtitles. Without subtitles there is no length.
+    const len = vidLen || (isImg ? subsEnd() : fullLen());
     if (state.endCardAt !== null && state.endCardAt !== undefined) {
-      const shown = Math.max(0, len - state.endCardAt);
+      const shown = Math.max(0, (len || fullLen()) - state.endCardAt);
       if (shown < 1.5) add({ key: 'endcard', group: 'End card', el: null, times: [state.endCardAt],
         title: 'End card too short', detail: `Visible ${shown.toFixed(1)} s, minimum 1.5 s`, label: '',
         fix: `Start the end card ${(Math.ceil((1.5 - shown) * 10) / 10).toFixed(1)} s earlier, or make the video longer.` });
@@ -2835,7 +2836,7 @@
     // Without subtitles most rules cannot run, so the check cannot pass.
     if (!hasSubs) add({ key: 'no-subs', group: 'Subtitles', el: null, times: [], action: 'addSubs',
       title: 'No subtitles', detail: 'Add an .srt or .vtt file to check them', label: '' });
-    info.unshift({ title: `Length ${fmtTime(len)}`,
+    if (len) info.unshift({ title: `Length ${fmtTime(len)}`,
       detail: len > 180 ? 'Over 3 min: too long for YouTube Shorts' : 'Info only, not an error' });
 
     for (const i of issues) i.t = i.times.length ? Math.min(...i.times) : null;
@@ -2869,10 +2870,10 @@
     $('verdictDot').className = 'dot ' + (pass ? 'ok' : 'bad');
     $('verdictText').textContent = pass ? 'Pass' : 'Needs fixes';
     const rulesTxt = `${passed.length} ${passed.length === 1 ? 'rule' : 'rules'} passed`;
-    const lenTxt = `${state.bgType === 'image' ? 'image' : 'video'} ${fmtTime(len)}`;
+    const lenTxt = len ? ` · ${state.bgType === 'image' ? 'image' : 'video'} ${fmtTime(len)}` : '';
     $('verdictSub').textContent = pass
-      ? `Ready to post · ${rulesTxt} · ${lenTxt}`
-      : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt} · ${lenTxt}`;
+      ? `Ready to post · ${rulesTxt}${lenTxt}`
+      : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt}${lenTxt}`;
     $('verdictMainBtn').textContent = pass ? 'Open checklist' : isSample() ? 'Load fixed version' : 'Check again';
 
     const list = $('issueList');
@@ -3122,7 +3123,7 @@
     $('playBtn').disabled = $('loopBtn').disabled = $('mPlayBtn').disabled = !state.bgType;
     $('runCheckBtn').disabled = !state.bgType;
     $('runHint').textContent = state.bgType
-      ? (state.subs ? 'Ready. The check takes a moment.' : 'Without subtitles the check cannot pass.')
+      ? (state.subs ? 'Ready to check.' : 'Without subtitles the check cannot pass.')
       : 'Add a video to run the check.';
     if (!$('status').classList.contains('warn')) $('status').textContent = baseStatus();
     if (!rep) $('zoneWarn').textContent = '';
@@ -3290,7 +3291,7 @@ Try it this Sunday
     const r = report, pass = !r.issues.length;
     const lines = [
       'SafeFrame report',
-      `File: ${state.bgName || state.bgType || 'video'} · ${fmtTime(r.len)}` + (state.subs ? ` · subtitles: ${state.subs.name}` : ''),
+      `File: ${state.bgName || state.bgType || 'video'}` + (r.len ? ` · ${fmtTime(r.len)}` : '') + (state.subs ? ` · subtitles: ${state.subs.name}` : ''),
       `Checked: ${new Date().toLocaleString('en-GB')}`,
       '',
       `Result: ${pass ? 'Pass' : 'Needs fixes'} (${r.issues.length} issues, ${r.passed.length} rules passed)`,
@@ -3343,7 +3344,7 @@ Try it this Sunday
       note: 'SafeFrame does not change your video. It checks it. Use these numbers in your editor.',
       exported: new Date().toISOString(),
       frame: { width_px: W, height_px: H, safe_frame_px: { top: SAFE.top, bottom: H - SAFE.bottom, sides: SAFE.left } },
-      file: { name: state.bgName, type: state.bgType, width_px: dims ? dims[0] : null, height_px: dims ? dims[1] : null, length_s: sec(r.len) },
+      file: { name: state.bgName, type: state.bgType, width_px: dims ? dims[0] : null, height_px: dims ? dims[1] : null, length_s: r.len ? sec(r.len) : null },
       result: {
         verdict: r.issues.length ? 'Needs fixes' : 'Pass',
         issues: r.issues.map(i => ({ title: i.title, detail: i.detail, fix: i.fix || null, at_s: i.times.map(sec) })),
@@ -3369,7 +3370,7 @@ Try it this Sunday
         animation: { type: state.anim, direction: state.dir, duration_s: state.duration, delay_s: state.delay, easing: state.easing }
       } : null,
       end_card: state.endCardAt === null || state.endCardAt === undefined ? { marked: false }
-        : { marked: true, starts_at_s: sec(state.endCardAt), visible_s: sec(Math.max(0, r.len - state.endCardAt)) }
+        : { marked: true, starts_at_s: sec(state.endCardAt), visible_s: r.len ? sec(Math.max(0, r.len - state.endCardAt)) : null }
     };
     return JSON.stringify(out, null, 2) + '\n';
   }

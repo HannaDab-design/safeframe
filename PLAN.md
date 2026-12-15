@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v31.html`. Następna wolna: `index_v32.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v34.html`. Następna wolna: `index_v35.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -57,12 +57,13 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline down 45 px in Edit → Text.”, „Split it into two blocks of 3–8 words.”, „Export it again at 1080 × 1920.”. Liczby (px, s) są wyliczone z wyniku.
 
 ### Raport
-- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość („video 0:24” albo „image 0:12”).
+- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość („video 0:24” albo „image 0:12”). Obraz nie ma własnej długości: liczy się koniec napisów, a bez napisów długości nie ma (16.12).
 - Lista problemów w grupach, pod każdym podpowiedź „jak poprawić”. Klik: skok do sekundy, czerwona ramka i etykieta z liczbą na kadrze, zaznaczony wiersz. Na telefonie strona przewija się do kadru.
 - Czerwone kropki problemów na osi czasu.
 - Pasek u góry: „Covered: …” (tylko aplikacje, które zasłaniają tekst), „Outside safe frame” albo „Safe zones clear: YouTube, TikTok, Reels”.
 - Przycisk główny: przy Pass „Open checklist”, w przykładzie „Load fixed version”, w innych przypadkach „Check again”.
 - „Download report”: plik `safeframe-report.txt` z wynikiem, problemami (z linią „Fix: …”), regułami, informacjami i checklistą.
+- „Export for editing” (pod przyciskami wyniku): pobiera `safeframe.json` i oczyszczony `<napisy>-clean.srt` (bloki po kolei, nowe numery, bez tagów i bez pominiętych bloków). JSON: ramka i strefa 250 / 340 / 90, plik (nazwa, wymiary, długość), wynik (werdykt, problemy z podpowiedzią i sekundami, zaliczone, informacje), napisy z czasami, styl napisów z liczbami (font, grubość, rozmiar px, kolor, dół bloku y, szerokość, tło, cień, obrys), nagłówek z animacją, plansza. Pod przyciskiem zdanie „SafeFrame does not change your video. It checks it.” Film bez napisów: tylko JSON.
 
 ### Przykład
 - Zdjęcie gór, 24 s napisów, nagłówek „How I plan my week in 5 minutes”, plansza od 21,9 s.
@@ -99,7 +100,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 **Pomysł się trzyma.** Teksty w aplikacji mówią to samo co kod: „Check your subtitles before you burn them in”, „reads text from the subtitle file, not from the picture”. Werdykt jest uczciwy: bez napisów nie ma Pass, uszkodzony plik czyści raport, film poziomy i za mały to problem.
 
-**Największa luka: Pass dotyczy stylu napisów w SafeFrame, nie w montażu.** Ramkę, 24 px i liczbę linii aplikacja liczy dla napisów narysowanych w swoim stylu (karta Subtitles: rozmiar, pozycja Y, szerokość). Jeśli w CapCut albo Premiere napisy dostaną inny rozmiar lub pozycję, Pass przestaje być prawdą. Raport tego nie mówi. Propozycja: raport i „Export for editing” podają liczby stylu, które trzeba powtórzyć w montażu (rozmiar w px, dół bloku na y, szerokość, font).
+**Największa luka: Pass dotyczy stylu napisów w SafeFrame, nie w montażu.** (15.12: „Export for editing” podaje te liczby w `safeframe.json`; raport sam jeszcze tego nie mówi.) Ramkę, 24 px i liczbę linii aplikacja liczy dla napisów narysowanych w swoim stylu (karta Subtitles: rozmiar, pozycja Y, szerokość). Jeśli w CapCut albo Premiere napisy dostaną inny rozmiar lub pozycję, Pass przestaje być prawdą. Raport tego nie mówi. Propozycja: raport i „Export for editing” podają liczby stylu, które trzeba powtórzyć w montażu (rozmiar w px, dół bloku na y, szerokość, font).
 
 **Niespójności (małe, ale widoczne):**
 1. ~~Checklist odhacza punkty bez tekstu~~ – poprawione 15.12 (`b0c034c`).
@@ -114,6 +115,8 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 10. Karta Animation (wejście nagłówka) zostaje z czasów edytora. Audytowi nie pomaga, ale nie przeszkadza, bo jest schowana.
 11. ~~„Block too short” i „Block too short to read” brzmią prawie tak samo~~ – decyzja Hanny 15.12: „Too few words” i „On screen too briefly”.
 
+**Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu).
+
 **Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). Zostało: film bez zapisanej długości (część WebM) wyłącza regułę „po końcu filmu”.
 
 ## Repo i strona – stan
@@ -124,14 +127,13 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 ## Do zrobienia przed oddaniem (kolejność)
 
-Punkty 2–4 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed każdą zmianą kopia `index_vN.html`.
+Punkty 1–2 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed każdą zmianą kopia `index_vN.html`.
 
-Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, obraz 9:16, uczciwa Checklist, podpowiedź „jak poprawić” przy każdym problemie.
+Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, obraz 9:16, uczciwa Checklist, podpowiedź „jak poprawić” przy każdym problemie, nowe nazwy „Too few words” / „On screen too briefly”, „Export for editing”.
 
-4. „Export for editing” obok „Download report”: oczyszczony `.srt` i `safeframe.json` (napisy z czasami, styl napisów, nagłówek, plansza, wynik). Zdanie w aplikacji: „SafeFrame does not change your video. It checks it.” Dodać liczby stylu (patrz ocena wyżej).
-5. Drobne: komunikat po upuszczeniu PDF na ekranie powitalnym, „Check again” przy własnym filmie, WebM bez długości, czas z dziesiątą częścią sekundy, poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
-6. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
-7. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
+1. Drobne: komunikat po upuszczeniu PDF na ekranie powitalnym, „Check again” przy własnym filmie, WebM bez długości, czas z dziesiątą częścią sekundy, poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
+2. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
+3. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
 
 ## Później (po zaliczeniu)
 
@@ -149,4 +151,4 @@ Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, o
 - 04.11.2026: zadanie domowe z lekcji 1. Podgląd Shorta z animowanym tytułem, napisami i strefami platform.
 - 06.12.2026: kierunek „audytor jakości”, design system v2, raport Pass / Needs fixes, Checklist, Rules.
 - 15.12.2026: repo na GitHubie, Vercel, uczciwy werdykt, grupa File, przykład z „Load fixed version”, ekran powitalny, kolory granat / ciepły jasny, font Geist.
-- 15.12.2026 w nocy: logo jak na landingu, reguły czasu z pliku napisów, sprawdzenie obrazu, uczciwa Checklist, podpowiedzi „jak poprawić”.
+- 15.12.2026 w nocy: logo jak na landingu, reguły czasu z pliku napisów, sprawdzenie obrazu, uczciwa Checklist, podpowiedzi „jak poprawić”, Export for editing.
