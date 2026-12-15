@@ -74,7 +74,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 ### Shapes and layout
 
-- Max width 1440 for the app and the welcome screen: on wider screens they stay in the middle. On the welcome screen the top bar and the content (at most 744 high) are centred together, 12px apart. The logo lines up with the left edge of the text, the theme toggle with the right edge of the drop card.
+- Max width 1440 for the app and the welcome screen: on wider screens they stay in the middle. On the welcome screen the top bar stays at the top and the content (at most 744 high) sits 12px under it; extra height stays empty below. The logo lines up with the left edge of the text, the theme toggle with the right edge of the drop card.
 - Desktop (1280 wide): stage card (frame + timeline) 896 wide, panel 348 wide, 12px between cards. Cards: 20px corner radius, 16px padding.
 - Panel from top: Play / Loop card, tabs Report / Checklist / Rules, then the tab content. The heart of the app is the verdict card (Pass / Needs fixes) with the issues list; each issue shows the exact second and clicking it jumps the video there.
 - Editing (Background, Text, Subtitles, Animation, Timing, safe-zone rows) stays, as collapsed cards under the tab content, built from the existing components (Input, Slider, Safe zone row).

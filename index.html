@@ -634,7 +634,7 @@
     --w-frame: rgba(21, 18, 54, 0.85); --w-safe: rgba(255, 255, 255, 0.3);
   }
   body.show-welcome { overflow: hidden; }
-  body.show-welcome .welcome { display: flex; justify-content: safe center; }
+  body.show-welcome .welcome { display: flex; }
   /* Same side padding as .w-body, so the logo lines up with the text and the toggle with the card. */
   .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 72px; flex: none;
     width: 100%; max-width: 1440px; margin: 0 auto; }
@@ -645,7 +645,7 @@
   .w-body {
     display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
     padding: 12px 60px 32px 72px; min-height: 0;
-    /* Max 1440 wide and 744 high; the top bar and this block are centred together. */
+    /* Max 1440 wide and 744 high, right under the top bar; extra height stays empty below. */
     flex: 0 1 744px; width: 100%; max-width: 1440px; margin: 0 auto;
   }
   .w-left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
@@ -705,7 +705,6 @@
   }
   /* Below 1024 the two columns do not fit: one column without the drop card, as on a phone. */
   @media (max-width: 1023px) {
-    body.show-welcome .welcome { justify-content: flex-start; }
     .w-body { display: flex; align-items: center; padding: 32px 40px 40px; flex: 1 0 auto; }
     .w-card { display: none; }
     .w-left { max-width: 640px; }
