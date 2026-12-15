@@ -69,10 +69,11 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - It shows when no video or image is loaded, and again after New check. With a saved video the app opens directly.
 - It is a brand surface: the mark is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
 - Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
-- Phone: one column, no drop card.
+- Below 1024 px wide (and on a phone): one column, no drop card. From 1024 to 1200 px the card is 380 wide and the headline 56 px.
 
 ### Shapes and layout
 
+- Max width 1440 for the app and the welcome screen: on wider screens they stay in the middle. The welcome content is also at most 760 high and centred.
 - Desktop (1280 wide): stage card (frame + timeline) 896 wide, panel 348 wide, 12px between cards. Cards: 20px corner radius, 16px padding.
 - Panel from top: Play / Loop card, tabs Report / Checklist / Rules, then the tab content. The heart of the app is the verdict card (Pass / Needs fixes) with the issues list; each issue shows the exact second and clicking it jumps the video there.
 - Editing (Background, Text, Subtitles, Animation, Timing, safe-zone rows) stays, as collapsed cards under the tab content, built from the existing components (Input, Slider, Safe zone row).

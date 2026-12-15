@@ -77,6 +77,8 @@
     display: grid;
     grid-template-rows: 56px 1fr;
     grid-template-columns: 1fr 348px;
+    /* Max width 1440: on wider screens the app stays in the middle. */
+    padding-inline: max(0px, calc((100% - 1440px) / 2));
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     user-select: none;
@@ -628,7 +630,8 @@
   }
   body.show-welcome { overflow: hidden; }
   body.show-welcome .welcome { display: flex; }
-  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 24px; flex: none; }
+  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 24px; flex: none;
+    width: 100%; max-width: 1440px; margin: 0 auto; }
   .w-top .mark { width: 15px; height: 24px; }
   .w-top .mark .cn, .w-top .mark .ph { fill: var(--brand-violet); }
   .w-top .title { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
@@ -636,6 +639,8 @@
   .w-body {
     flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
     padding: 12px 60px 32px 72px; min-height: 0;
+    /* Max 1440 wide and 760 high, centred on big screens. */
+    width: 100%; max-width: 1440px; max-height: 760px; margin: auto;
   }
   .w-left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
   .w-hero { margin: auto 0; padding-top: 24px; }
@@ -686,6 +691,17 @@
   .w-frame p { margin: 6px 0 0; font-size: 13px; font-weight: 400; color: var(--text-dim); }
   .w-frame .fmt { margin-top: 14px; font: 400 11px var(--mono); }
   .w-card > .w-sub { position: relative; z-index: 1; margin: 0 0 24px; font-size: 13px; font-weight: 400; color: var(--text-dim); }
+  /* Medium windows: narrower card and headline. */
+  @media (max-width: 1200px) {
+    .w-body { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 12px 32px 24px 40px; }
+    .w-hero h1 { font-size: 56px; }
+  }
+  /* Below 1024 the two columns do not fit: one column without the drop card, as on a phone. */
+  @media (max-width: 1023px) {
+    .w-body { display: flex; align-items: center; padding: 32px 40px 40px; }
+    .w-card { display: none; }
+    .w-left { max-width: 640px; }
+  }
   @media (max-width: 900px) {
     .w-top { height: 64px; padding: 0 16px; gap: 8px; }
     .w-top .std { display: none; }
