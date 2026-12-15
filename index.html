@@ -745,7 +745,7 @@
           </div>
           <div class="item">
             <span class="step">2</span>
-            <div class="txt"><div class="t1">Subtitles</div><div class="t2" id="upSubSub">Optional · .srt or .vtt</div></div>
+            <div class="txt"><div class="t1">Subtitles</div><div class="t2" id="upSubSub">Needed for a Pass · .srt or .vtt</div></div>
             <button class="btn" id="upSubBtn">Load…</button>
           </div>
         </div>
@@ -1764,7 +1764,7 @@
     $('subHint').textContent = s
       ? `${s.cues.length} ${s.cues.length === 1 ? 'cue' : 'cues'}, ends at ${subsEnd().toFixed(2)} s. Drag the subtitles on the frame to move them.`
       : 'SRT or VTT. You can also drop the file onto the frame.';
-    $('upSubSub').textContent = s ? `${s.name} · ${s.cues.length} ${s.cues.length === 1 ? 'block' : 'blocks'}` : 'Optional · .srt or .vtt';
+    $('upSubSub').textContent = s ? `${s.name} · ${s.cues.length} ${s.cues.length === 1 ? 'block' : 'blocks'}` : 'Needed for a Pass · .srt or .vtt';
     $('upSubBtn').textContent = s ? 'Change' : 'Load…';
     renderMediaUI();
   }
@@ -1837,6 +1837,7 @@
   }
   function loadBgFile(file) {
     if (!file) return;
+    setStatus(baseStatus());
     if (isVideoFile(file)) loadVideoFile(file);
     else if (isImageFile(file)) loadImageFile(file);
     else setStatus('Use an image, or an MP4, MOV or WebM video', true, true);
@@ -1844,7 +1845,15 @@
   video.addEventListener('loadedmetadata', () => { renderBg(); draw(); scheduleCheck(); });
   video.addEventListener('error', () => {
     if (!videoUrl) return;
-    setStatus('This browser cannot play that video. Try MP4 (H.264) or WebM.', true, true);
+    // The old report must not stay on screen for a file that cannot play.
+    pause();
+    detachVideo();
+    idbDel('bgVideo');
+    selIssue = null;
+    set({ bg: null, bgName: null, bgType: null, checked: false });
+    renderBg();
+    draw();
+    setStatus('This browser cannot play that video. Try MP4 (H.264) or WebM.', true);
   });
 
   $('bgPick').addEventListener('click', () => $('bgFile').click());
@@ -2556,10 +2565,12 @@
     } else {
       info.push({ title: 'End card not marked', detail: 'Mark its start in Edit → Timing' });
     }
-    if (!hasSubs) info.push({ title: 'No subtitles', detail: 'Subtitle rules were skipped' });
+    // Without subtitles most rules cannot run, so the check cannot pass.
+    if (!hasSubs) add({ key: 'no-subs', group: 'Subtitles', el: null, times: [], action: 'addSubs',
+      title: 'No subtitles', detail: 'Add an .srt or .vtt file to check them', label: '' });
     info.unshift({ title: `Length ${fmtTime(len)}`, detail: 'Info only, not an error' });
 
-    for (const i of issues) i.t = Math.min(...i.times);
+    for (const i of issues) i.t = i.times.length ? Math.min(...i.times) : null;
     return { issues, passed, info, len };
   }
 
@@ -2606,10 +2617,10 @@
       const rows = el('div', 'rows');
       for (const o of items) {
         if (pass) { rows.append(itemRow(o, 'ok')); continue; }
-        const row = itemRow(o, 'bad', fmtTime(o.t), 'button');
+        const row = itemRow(o, 'bad', o.t === null ? undefined : fmtTime(o.t), 'button');
         row.type = 'button';
         row.dataset.key = o.key;
-        row.title = 'Jump to ' + fmtTime(o.t);
+        row.title = o.action === 'addSubs' ? 'Add a subtitle file' : 'Jump to ' + fmtTime(o.t);
         row.classList.toggle('selected', o.key === selIssue);
         rows.append(row);
       }
@@ -2636,13 +2647,15 @@
   }
   $('issueList').addEventListener('click', (e) => {
     const row = e.target.closest('.item[data-key]');
-    if (row) selectIssue(row.dataset.key, true);
+    if (!row) return;
+    if (row.dataset.key === 'no-subs') { $('subFile').click(); return; }
+    selectIssue(row.dataset.key, true);
   });
   function selectIssue(key, jump, atTime) {
     selIssue = key;
     const iss = report && report.issues.find(i => i.key === key);
     for (const r of $('issueList').querySelectorAll('.item[data-key]')) r.classList.toggle('selected', r.dataset.key === key);
-    if (iss && jump) {
+    if (iss && jump && iss.t !== null) {
       pause();
       parked = false;
       let t = atTime !== undefined ? atTime : iss.t;
@@ -2819,7 +2832,7 @@
     $('playBtn').disabled = $('loopBtn').disabled = $('mPlayBtn').disabled = !state.bgType;
     $('runCheckBtn').disabled = !state.bgType;
     $('runHint').textContent = state.bgType
-      ? (state.subs ? 'Ready. The check takes a moment.' : 'Subtitles are optional, but most rules need them.')
+      ? (state.subs ? 'Ready. The check takes a moment.' : 'Without subtitles the check cannot pass.')
       : 'Add a video to run the check.';
     if (!$('status').classList.contains('warn')) $('status').textContent = baseStatus();
     if (!rep) $('zoneWarn').textContent = '';
@@ -2831,14 +2844,16 @@
     set({ checked: true, tab: 'report' });
     renderView();
     checkSafety();
-    if (report && report.issues.length) selectIssue(report.issues[0].key, true);
+    const first = report && report.issues.find(i => i.t !== null);
+    if (first) selectIssue(first.key, true);
     else { time = 0; parked = false; draw(); }
   }
   $('runCheckBtn').addEventListener('click', runCheck);
   $('verdictMainBtn').addEventListener('click', () => {
     if (report && !report.issues.length) { setTab('checklist'); return; }
     checkSafety();
-    if (report && report.issues.length) selectIssue(selIssue || report.issues[0].key, true);
+    const first = report && report.issues.find(i => i.t !== null);
+    if (first) selectIssue(selIssue || first.key, true);
     setStatus('Checked again', false, true);
   });
   $('newCheckBtn').addEventListener('click', () => {
@@ -2930,7 +2945,7 @@ Try it this Sunday
     ];
     if (r.issues.length) {
       lines.push('Issues');
-      for (const i of r.issues) lines.push(`- ${fmtTime(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTime).join(', ')})` : ''));
+      for (const i of r.issues) lines.push(`- ${i.t === null ? '    ' : fmtTime(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTime).join(', ')})` : ''));
       lines.push('');
     }
     lines.push('Passed rules');
