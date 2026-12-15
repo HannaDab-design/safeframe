@@ -2003,6 +2003,8 @@
   function loadBgFile(file) {
     if (!file) return;
     showWelcome(false);
+    // A new video replaces the old one: start a fresh check. Subtitles added before the first video stay.
+    if ((isVideoFile(file) || isImageFile(file)) && (state.bg || state.bgType)) { clearCheck(); renderAll(); }
     setStatus(baseStatus());
     if (isVideoFile(file)) loadVideoFile(file);
     else if (isImageFile(file)) loadImageFile(file);
@@ -3060,13 +3062,11 @@
     if (first) selectIssue(selIssue || first.key, true);
     setStatus('Checked again', false, true);
   });
-  $('newCheckBtn').addEventListener('click', () => {
-    pause();
-    detachVideo();
-    idbDel('bgVideo');
+  // Everything that belongs to one check: subtitles, headline, end card, ticks. Used by New check
+  // and when a new video replaces the previous one, so nothing from the old check (or the sample) stays.
+  function clearCheck() {
     selIssue = null;
-    set({ bg: null, bgName: null, bgType: null, subs: null, checked: false, endCardAt: null, manual: {}, zone: 'off',
-      headOn: false });
+    set({ subs: null, checked: false, endCardAt: null, manual: {}, zone: 'off', headOn: false });
     // Headline settings from an earlier file or the sample go back to the defaults.
     const headKeys = ['text', 'highlights', 'hlColor', 'font', 'size', 'weight', 'color', 'lineHeight', 'letterSpacing', 'align',
       'textCase', 'boxWidth', 'x', 'y', 'boxOn', 'boxColor', 'boxOpacity', 'boxPadding', 'boxRadius',
@@ -3074,6 +3074,13 @@
     set(Object.fromEntries(headKeys.map(k => [k, Array.isArray(DEFAULTS[k]) ? [] : DEFAULTS[k]])));
     shownSub = null;
     time = 0; parked = true;
+  }
+  $('newCheckBtn').addEventListener('click', () => {
+    pause();
+    detachVideo();
+    idbDel('bgVideo');
+    set({ bg: null, bgName: null, bgType: null });
+    clearCheck();
     renderAll();
     showWelcome(true);
   });

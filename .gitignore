@@ -2,3 +2,4 @@
 .vercel
 .claude/settings.local.json
 _test/
+test/
