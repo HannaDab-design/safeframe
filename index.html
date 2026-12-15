@@ -547,6 +547,7 @@
   .item .txt { flex: 1; min-width: 0; }
   .item .t1 { font-size: 13px; font-weight: 500; line-height: 1.3; }
   .item .t2 { font-size: 12px; font-weight: 400; color: var(--text-dim); line-height: 1.3; margin-top: 2px; }
+  .item .t3 { font-size: 12px; font-weight: 400; color: var(--text); line-height: 1.35; margin-top: 4px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--info); }
   .dot.bad { background: var(--warn); }
   .dot.ok { background: var(--accent); }
@@ -2624,6 +2625,13 @@
   const overlaps = (a, b) => a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1;
 
   // Where a box leaves the safe frame (250 top, 340 bottom, 90 sides). Worst edge first.
+  // One short sentence that says how to fix a safe-frame breach.
+  function moveFix(b, what, where) {
+    const n = Math.ceil(b.d);
+    if (b.edge === 'Top') return `Move ${what} down ${n} px${where}.`;
+    if (b.edge === 'Bottom') return `Move ${what} up ${n} px${where}.`;
+    return `Move ${what} ${n} px away from the ${b.edge.toLowerCase()} edge, or make it narrower${where}.`;
+  }
   function safeBreach(b) {
     if (!b) return null;
     const out = [
@@ -2709,7 +2717,8 @@
       const b = safeBreach(headBox);
       if (b) add({ key: 'safe-head', group: 'Safe zones', el: 'head', times: [headT], box: headBox,
         title: b.edge === 'Top' ? 'Headline under top bar' : b.edge === 'Bottom' ? 'Headline below safe frame' : 'Headline too close to the edge',
-        detail: `${b.edge} edge ${b.v} px, limit ${b.lim}`, label: `${b.v} px · limit ${b.lim}` });
+        detail: `${b.edge} edge ${b.v} px, limit ${b.lim}`, label: `${b.v} px · limit ${b.lim}`,
+        fix: moveFix(b, 'the headline', ' in Edit → Text') });
       else passed.push({ group: 'Safe zones', title: 'Headline in safe frame', detail: 'Inside 250 / 340 / 90 px' });
     }
     // Safe frame: subtitles (one row, every block that breaks it is a mark on the timeline)
@@ -2720,7 +2729,7 @@
         add({ key: 'safe-subs', group: 'Safe zones', el: 'sub', times: bad.map(x => x.c.cue.start), boxes: bad.map(x => x.c.box),
           title: 'Subtitle outside safe frame',
           detail: `${w.b.edge} edge ${w.b.v} px, limit ${w.b.lim}` + (bad.length > 1 ? ` · ${bad.length} blocks` : ''),
-          label: `${w.b.v} px · limit ${w.b.lim}` });
+          label: `${w.b.v} px · limit ${w.b.lim}`, fix: moveFix(w.b, 'subtitles', ' in Edit → Subtitles') });
       } else passed.push({ group: 'Safe zones', title: 'Subtitles in safe frame', detail: 'Inside 250 / 340 / 90 px' });
     }
     // Headline over subtitles
@@ -2728,7 +2737,7 @@
       const hit = cues.filter(c => c.cue.end > headT && c.rects.some(r => overlaps(r, headBox)));
       if (hit.length) add({ key: 'overlap', group: 'Safe zones', el: 'sub', times: hit.map(c => c.cue.start), boxes: hit.map(c => c.box),
         title: 'Headline covers subtitles', detail: `Headline and subtitles overlap` + (hit.length > 1 ? ` · ${hit.length} blocks` : ''),
-        label: 'Overlaps headline' });
+        label: 'Overlaps headline', fix: 'Move the headline up or the subtitles down, so they do not touch.' });
       else passed.push({ group: 'Safe zones', title: 'Headline clear of subtitles', detail: 'No overlap' });
     }
     // Text size
@@ -2737,7 +2746,8 @@
       if (hasHead && state.size < 24) small.push(['head', 'Headline', state.size]);
       if (hasSubs && state.subSize < 24) small.push(['sub', 'Subtitles', state.subSize]);
       for (const [el, what, v] of small) add({ key: 'size-' + el, group: 'Safe zones', el, times: [el === 'head' ? headT : cues[0].cue.start],
-        title: `${what} text too small`, detail: `${v} px, limit 24`, label: `${v} px · limit 24` });
+        title: `${what} text too small`, detail: `${v} px, limit 24`, label: `${v} px · limit 24`,
+        fix: `Set the size to 24 px or more in Edit → ${el === 'head' ? 'Text' : 'Subtitles'}.` });
       if (!small.length && (hasHead || hasSubs)) passed.push({ group: 'Safe zones', title: 'Text size', detail: 'All text 24 px or larger' });
     }
     // Subtitle blocks
@@ -2745,13 +2755,13 @@
       const long = cues.filter(c => c.words > 8), short = cues.filter(c => c.words < 3);
       const worst = (list, dir) => list.slice().sort((p, q) => dir * (q.words - p.words))[0];
       if (long.length) { const w = worst(long, 1); add({ key: 'words-long', group: 'Subtitles', el: 'sub', times: long.map(c => c.cue.start), boxes: long.map(c => c.box),
-        title: 'Block too long', detail: `${w.words} words, limit 8` + (long.length > 1 ? ` · ${long.length} blocks` : ''), label: `${w.words} words · limit 8` }); }
+        title: 'Block too long', detail: `${w.words} words, limit 8` + (long.length > 1 ? ` · ${long.length} blocks` : ''), label: `${w.words} words · limit 8`, fix: 'Split it into two blocks of 3–8 words.' }); }
       if (short.length) { const w = worst(short, -1); add({ key: 'words-short', group: 'Subtitles', el: 'sub', times: short.map(c => c.cue.start), boxes: short.map(c => c.box),
-        title: 'Block too short', detail: `${w.words} ${w.words === 1 ? 'word' : 'words'}, minimum 3` + (short.length > 1 ? ` · ${short.length} blocks` : ''), label: `${w.words} ${w.words === 1 ? 'word' : 'words'} · min 3` }); }
+        title: 'Block too short', detail: `${w.words} ${w.words === 1 ? 'word' : 'words'}, minimum 3` + (short.length > 1 ? ` · ${short.length} blocks` : ''), label: `${w.words} ${w.words === 1 ? 'word' : 'words'} · min 3`, fix: 'Join it with the next or the previous block.' }); }
       if (!long.length && !short.length) passed.push({ group: 'Subtitles', title: 'Subtitle blocks', detail: '3–8 words in every block' });
       const tall = cues.filter(c => c.lines > 3);
       if (tall.length) { const w = tall.slice().sort((p, q) => q.lines - p.lines)[0]; add({ key: 'lines', group: 'Subtitles', el: 'sub', times: tall.map(c => c.cue.start), boxes: tall.map(c => c.box),
-        title: 'Too many lines', detail: `${w.lines} lines, limit 3` + (tall.length > 1 ? ` · ${tall.length} blocks` : ''), label: `${w.lines} lines · limit 3` }); }
+        title: 'Too many lines', detail: `${w.lines} lines, limit 3` + (tall.length > 1 ? ` · ${tall.length} blocks` : ''), label: `${w.lines} lines · limit 3`, fix: 'Cut words or make subtitles wider, so the block fits in 3 lines.' }); }
       else passed.push({ group: 'Subtitles', title: 'Lines per block', detail: 'Up to 3 lines' });
       // Timing from the file: two blocks on screen at once, or a block too brief to read.
       const both = [];
@@ -2763,13 +2773,13 @@
       if (both.length) { const w = both.slice().sort((p, q) => q.d - p.d)[0]; add({ key: 'cue-overlap', group: 'Subtitles', el: 'sub',
         times: both.map(x => x.c.cue.start), boxes: both.map(x => x.c.box),
         title: 'Blocks overlap', detail: `Two blocks on screen at once for ${w.d.toFixed(1)} s` + (both.length > 1 ? ` · ${both.length} blocks` : ''),
-        label: `${w.d.toFixed(1)} s overlap` }); }
+        label: `${w.d.toFixed(1)} s overlap`, fix: 'End each block before the next one starts.' }); }
       const brief = cues.filter(c => c.cue.end - c.cue.start < 1 - 0.005);
       if (brief.length) { const w = brief.slice().sort((p, q) => (p.cue.end - p.cue.start) - (q.cue.end - q.cue.start))[0];
         const sec = (w.cue.end - w.cue.start).toFixed(1);
         add({ key: 'cue-brief', group: 'Subtitles', el: 'sub', times: brief.map(c => c.cue.start), boxes: brief.map(c => c.box),
         title: 'Block too short to read', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
-        label: `${sec} s · min 1 s` }); }
+        label: `${sec} s · min 1 s`, fix: 'Keep it on screen 1 s or longer, or join it with the next block.' }); }
       if (!both.length && !brief.length) passed.push({ group: 'Subtitles', title: 'Block timing', detail: 'One block at a time, each 1 s or longer' });
     }
     // Blocks the file has but SafeFrame cannot show (bad time, or end before start).
@@ -2791,17 +2801,20 @@
       const [vw, vh] = dims, ratio = vw / vh, Kind = isImg ? 'Image' : 'Video';
       const size = `${vw} × ${vh}`;
       if (Math.abs(ratio - 9 / 16) > 0.01) add({ key: 'file-ratio', group: 'File', el: null, times: [],
-        title: vw > vh ? `${Kind} is horizontal` : `${Kind} is not 9:16`, detail: `${size}, needs 1080 × 1920 (9:16)`, label: '' });
+        title: vw > vh ? `${Kind} is horizontal` : `${Kind} is not 9:16`, detail: `${size}, needs 1080 × 1920 (9:16)`, label: '',
+        fix: `Export the ${Kind.toLowerCase()} again at 1080 × 1920.` });
       else if (vw < 1080) add({ key: 'file-size', group: 'File', el: null, times: [],
         // Platforms scale small files up and compress them again, so they look soft after posting.
         title: `${Kind} resolution too low`,
-        detail: `${size}. Platforms scale it up to 1080 × 1920 and compress it, so it may look soft. Export at 1080 × 1920.`, label: '' });
+        detail: `${size}. Platforms scale it up to 1080 × 1920 and compress it, so it may look soft.`, label: '',
+        fix: 'Export it again at 1080 × 1920.' });
       else passed.push({ group: 'File', title: `${Kind} format`, detail: `${size} · 9:16` });
     }
     if (hasSubs && vidLen) {
       const late = cues.filter(c => c.cue.start >= vidLen - 0.05);
       if (late.length) add({ key: 'file-late', group: 'File', el: null, times: late.map(c => c.cue.start),
-        title: 'Subtitle after the video ends', detail: `Video ends at ${vidLen.toFixed(1)} s` + (late.length > 1 ? ` · ${late.length} blocks` : ''), label: '' });
+        title: 'Subtitle after the video ends', detail: `Video ends at ${vidLen.toFixed(1)} s` + (late.length > 1 ? ` · ${late.length} blocks` : ''), label: '',
+        fix: 'Remove these blocks from the file, or use the full video.' });
       else passed.push({ group: 'File', title: 'Subtitle timing', detail: 'All blocks start before the video ends' });
     }
     // End card
@@ -2809,7 +2822,8 @@
     if (state.endCardAt !== null && state.endCardAt !== undefined) {
       const shown = Math.max(0, len - state.endCardAt);
       if (shown < 1.5) add({ key: 'endcard', group: 'End card', el: null, times: [state.endCardAt],
-        title: 'End card too short', detail: `Visible ${shown.toFixed(1)} s, minimum 1.5 s`, label: '' });
+        title: 'End card too short', detail: `Visible ${shown.toFixed(1)} s, minimum 1.5 s`, label: '',
+        fix: `Start the end card ${(Math.ceil((1.5 - shown) * 10) / 10).toFixed(1)} s earlier, or make the video longer.` });
       else passed.push({ group: 'End card', title: 'End card', detail: `CTA visible for ${shown.toFixed(1)} s (min. 1.5 s)` });
     } else {
       info.push({ title: 'End card not marked', detail: 'Mark its start in Edit → Timing' });
@@ -2837,6 +2851,7 @@
     row.append(el('span', 'dot ' + dotCls));
     const txt = el('div', 'txt');
     txt.append(el('div', 't1', o.title), el('div', 't2', o.detail));
+    if (o.fix) txt.append(el('div', 't3', o.fix));   // one short "how to fix" sentence
     row.append(txt);
     if (timePill !== undefined) row.append(el('span', 'time-pill', timePill));
     return row;
@@ -3275,7 +3290,10 @@ Try it this Sunday
     ];
     if (r.issues.length) {
       lines.push('Issues');
-      for (const i of r.issues) lines.push(`- ${i.t === null ? '    ' : fmtTime(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTime).join(', ')})` : ''));
+      for (const i of r.issues) {
+        lines.push(`- ${i.t === null ? '    ' : fmtTime(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTime).join(', ')})` : ''));
+        if (i.fix) lines.push(`         Fix: ${i.fix}`);
+      }
       lines.push('');
     }
     lines.push('Passed rules');
