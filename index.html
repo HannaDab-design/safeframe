@@ -839,7 +839,11 @@
     <section class="card section" id="textSection" data-sec="text">
       <button class="section-head"><span>Text</span><svg width="8" height="8" viewBox="0 0 8 8"><path d="M2.5 1l3 3-3 3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
       <div class="section-body">
-        <div class="row first">
+        <div class="row first" id="headRow">
+          <div class="label">Headline <button class="btn small toggle tight" id="headToggle">Off</button></div>
+          <div class="hint">A title you will add in editing. When it is on, the check includes it.</div>
+        </div>
+        <div class="row">
           <div class="label">Content</div>
           <div class="content-wrap">
             <div class="content-backdrop" id="contentBackdrop" aria-hidden="true"></div>
@@ -1177,6 +1181,7 @@
     boxWidth: 800, x: 540, y: 760,
     boxOn: false, boxColor: '#000000', boxOpacity: 70, boxPadding: 32, boxRadius: 16,
     advancedOpen: false,
+    headOn: false,         // headline overlay: off by default, the check looks at the video and subtitles only
     // animation
     anim: 'slideUp', dir: 'left',
     duration: 0.8, delay: 0.2,
@@ -1677,6 +1682,7 @@
     } else {
       i.background = 'none'; i.padding = '0'; i.margin = '0'; i.borderRadius = '0';
     }
+    textBox.classList.toggle('hidden', !state.headOn);
     renderBackdrop();
     scheduleCheck();
   }
@@ -1927,6 +1933,9 @@
     }
   }
   function renderAdvanced() {
+    $('headToggle').classList.toggle('on', state.headOn);
+    $('headToggle').textContent = state.headOn ? 'On' : 'Off';
+    for (const el of $('headRow').parentElement.children) if (el !== $('headRow')) el.classList.toggle('hidden', !state.headOn);
     $('advToggle').setAttribute('aria-expanded', String(state.advancedOpen));
     $('advPanel').classList.toggle('hidden', !state.advancedOpen);
     $('boxToggle').classList.toggle('on', state.boxOn);
@@ -2369,7 +2378,7 @@
   // ---------- Measuring ----------
   // The finished headline (without animation) and every subtitle block.
   function measureHeadline() {
-    if (!state.text.trim()) return [];
+    if (!state.headOn || !state.text.trim()) return [];
     const hc = textBox.cloneNode(true);
     hc.removeAttribute('id');
     hc.classList.add('measure');
@@ -2861,7 +2870,13 @@
     detachVideo();
     idbDel('bgVideo');
     selIssue = null;
-    set({ bg: null, bgName: null, bgType: null, subs: null, checked: false, endCardAt: null, manual: {}, zone: 'off' });
+    set({ bg: null, bgName: null, bgType: null, subs: null, checked: false, endCardAt: null, manual: {}, zone: 'off',
+      headOn: false });
+    // Headline settings from an earlier file or the sample go back to the defaults.
+    const headKeys = ['text', 'highlights', 'hlColor', 'font', 'size', 'weight', 'color', 'lineHeight', 'letterSpacing', 'align',
+      'textCase', 'boxWidth', 'x', 'y', 'boxOn', 'boxColor', 'boxOpacity', 'boxPadding', 'boxRadius',
+      'headShOn', 'headOlOn', 'anim', 'dir', 'duration', 'delay', 'easing', 'strength'];
+    set(Object.fromEntries(headKeys.map(k => [k, Array.isArray(DEFAULTS[k]) ? [] : DEFAULTS[k]])));
     shownSub = null;
     time = 0; parked = true;
     renderAll();
@@ -2915,7 +2930,7 @@ Try it this Sunday
     set({
       bg: 'sample/mountain.jpg', bgType: 'image', bgName: 'Sample Short (mountain.jpg)',
       subs: { name: 'sample-short.srt', cues: parseSubs(SAMPLE_SRT) },
-      text: 'How I plan my week\nin 5 minutes', highlights: [],
+      headOn: true, text: 'How I plan my week\nin 5 minutes', highlights: [],
       font: 'grotesk', weight: 800, size: 88, color: '#ffffff', lineHeight: 114, letterSpacing: -1,
       align: 'center', textCase: 'none', boxWidth: 900, x: 540, y: 312, boxOn: false,
       headShOn: false, headOlOn: false,
@@ -3152,6 +3167,11 @@ Try it this Sunday
   });
 
   $('advToggle').addEventListener('click', () => { set({ advancedOpen: !state.advancedOpen }); renderAdvanced(); });
+  $('headToggle').addEventListener('click', () => {
+    set({ headOn: !state.headOn });
+    if (!state.headOn) select(null);
+    renderAdvanced(); renderText();
+  });
   $('boxToggle').addEventListener('click', () => { set({ boxOn: !state.boxOn }); renderAdvanced(); renderText(); });
   $('subBoxToggle').addEventListener('click', () => { set({ subBoxOn: !state.subBoxOn }); renderAdvanced(); renderSubStyle(); });
   $('subAdvToggle').addEventListener('click', () => { set({ subAdvancedOpen: !state.subAdvancedOpen }); renderAdvanced(); });
