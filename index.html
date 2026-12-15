@@ -924,7 +924,7 @@
         <div class="plain-row"><span>Safe frame 250 / 340 / 90 px</span><span class="tag">Auto</span></div>
         <div class="plain-row"><span>Text 24 px or larger</span><span class="tag">Auto</span></div>
         <div class="plain-row"><span>Subtitle blocks: 3–8 words, up to 3 lines</span><span class="tag">Auto</span></div>
-        <div class="plain-row"><span>End card visible 1.5 s or longer</span><span class="tag">Auto</span></div>
+        <div class="plain-row"><span>End card visible 1.5 s or longer, once you mark it</span><span class="tag">Auto</span></div>
         <div class="hint" style="margin-top:4px">SafeFrame reads text from the subtitle file, not from the picture. Full list in Rules after the first check.</div>
       </section>
     </div>
@@ -1413,7 +1413,7 @@
       ['Blocks with a broken time are listed, not hidden', 'Auto']
     ]},
     { id: 'end', name: 'End card', rules: [
-      ['End card with CTA visible 1.5 s or longer', 'Auto'],
+      ['End card with CTA visible 1.5 s or longer (mark its start in Timing)', 'Auto'],
       ['Logo not higher than 250 px', 'Manual'],
       ['Voice fades out softly, about 0.35 s', 'Manual']
     ]}
@@ -2988,15 +2988,22 @@
   }
 
   // ---------- Checklist ----------
+  // An Auto item is ticked only when the report really checked it and found no issue.
+  // No report, or nothing to check (for example no text at all), means not ticked.
   function checklistItems() {
     const r = report || { issues: [], passed: [] };
     const has = (...keys) => r.issues.some(i => keys.includes(i.key));
+    const ok = (...titles) => titles.some(t => r.passed.some(p => p.title === t));
     const ended = r.passed.some(p => p.group === 'End card');
-    const subs = !!(state.subs && state.subs.cues.length);
+    // The sample image has no size check: it stands in for a 1080 × 1920 Short.
+    const sampleBg = state.bgType === 'image' && !state.bgSize && /^Sample Short/.test(state.bgName || '');
+    const fileOk = !!report && !has('file-ratio', 'file-size', 'file-late') && (ok('Video format', 'Image format') || sampleBg);
     return [
-      { id: 'a-safe', auto: true, text: 'Text inside safe frame', on: !has('safe-head', 'safe-subs', 'overlap') },
-      { id: 'a-size', auto: true, text: 'Text 24 px or larger', on: !has('size-head', 'size-sub') },
-      { id: 'a-words', auto: true, text: 'Subtitle blocks 3–8 words', on: subs && !has('words-long', 'words-short', 'lines') },
+      { id: 'a-file', auto: true, text: 'Vertical 9:16, 1080 × 1920', on: fileOk },
+      { id: 'a-safe', auto: true, text: 'Text inside safe frame', on: ok('Headline in safe frame', 'Subtitles in safe frame') && !has('safe-head', 'safe-subs', 'overlap') },
+      { id: 'a-size', auto: true, text: 'Text 24 px or larger', on: ok('Text size') },
+      { id: 'a-words', auto: true, text: 'Subtitle blocks 3–8 words, up to 3 lines', on: ok('Subtitle blocks') && ok('Lines per block') },
+      { id: 'a-timing', auto: true, text: 'One block at a time, 1 s or longer', on: ok('Block timing') },
       { id: 'a-end', auto: true, text: 'End card 1.5 s or longer', on: ended },
       ...MANUAL_CHECKS.map(([id, text]) => ({ id, auto: false, text, on: !!state.manual[id] }))
     ];
@@ -3017,7 +3024,7 @@
         row.dataset.id = i.id;
         row.setAttribute('role', 'checkbox');
         row.setAttribute('aria-checked', String(i.on));
-        if (auto) { row.disabled = true; row.title = 'Ticked by the report'; }
+        if (auto) { row.disabled = true; row.title = i.on ? 'Ticked by the report' : 'Not checked yet, or the report found an issue'; }
         const chk = el('span', 'check');
         chk.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l2.6 2.6L9 1.2"/></svg>';
         const txt = el('div', 'txt'); txt.append(el('div', 't1', i.text));
