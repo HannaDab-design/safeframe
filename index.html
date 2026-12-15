@@ -2683,6 +2683,11 @@
     if (!row) return;
     if (row.dataset.key === 'no-subs') { $('subFile').click(); return; }
     selectIssue(row.dataset.key, true);
+    // On a phone the frame is above the report, out of view: bring it back so the jump is visible.
+    if (matchMedia('(max-width: 900px)').matches && $('stage').getBoundingClientRect().top < 0) {
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('stage').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }
   });
   function selectIssue(key, jump, atTime) {
     selIssue = key;
