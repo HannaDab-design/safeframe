@@ -1,6 +1,6 @@
 # SafeFrame – stan i plan
 
-Stan na 15.12.2026 wieczorem. Spisane z kodu (`index.html`), z raportów testów z 15.12 (`przeglad-funkcji.md`, `przeglad-funkcji-2.md` w notatkach sesji „kurs-landingi”) i z własnego testu na żywej stronie.
+Stan na 15.12.2026 w nocy (po poprawkach 1–5). Spisane z kodu (`index.html`), z raportów testów z 15.12 (`przeglad-funkcji.md`, `przeglad-funkcji-2.md` w notatkach sesji „kurs-landingi”) i z własnego testu na żywej stronie.
 
 SafeFrame sprawdza pionowy Short (9:16, 1080 × 1920) przed publikacją: czy napisy i nagłówek mieszczą się w ramce 250 / 340 / 90 px, czy bloki napisów są krótkie i czytelne, czy plansza końcowa stoi dość długo. Wynik to werdykt **Pass** albo **Needs fixes** i lista problemów z sekundą każdego.
 
@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v26.html`. Następna wolna: `index_v27.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v31.html`. Następna wolna: `index_v32.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -25,11 +25,12 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 - „Start a check” i karta „Drop a vertical video” otwierają wybór filmu. Plik można też upuścić w dowolnym miejscu.
 - „Try a sample Short” wczytuje przykład.
 - Logo w aplikacji wraca na ten ekran i zostawia sprawdzenie. Przycisk mówi wtedy „Back to your check”.
+- Logo (znak + „SafeFrame”) jest takie samo i w tym samym miejscu co na landingu: znak 15 × 24 w kolorze tekstu, Geist 600, pasek 64 px, 72 / 40 / 20 px od lewej (commit `bb47fc0`).
 - Na telefonie i poniżej 1024 px: jedna kolumna, bez karty upuszczania.
 
 ### Wczytanie
-- Film MP4, MOV albo WebM. Obraz tylko przez kartę Background (w edycji) i w przykładzie.
-- Napisy .srt albo .vtt: polskie znaki, CRLF i BOM, tagi `<v>` w VTT. Pusty albo zły plik: „No subtitles found in that file”, poprzednie napisy zostają.
+- Film MP4, MOV albo WebM. Obraz tylko przez kartę Background (w edycji) i w przykładzie. Obraz z dysku ma to samo sprawdzenie 9:16 / 1080 × 1920 co film (przykład nie, bo jego zdjęcie 446 × 792 zastępuje film 1080 × 1920).
+- Napisy .srt albo .vtt: polskie znaki, CRLF i BOM, tagi `<v>` w VTT. Pusty albo zły plik: „No subtitles found in that file”, poprzednie napisy zostają. Blok z końcem przed początkiem albo z nieczytelnym czasem nie znika bez słowa: raport pokazuje „1 block skipped” z sekundą.
 - Nowy film zaczyna nowe sprawdzenie: znikają napisy, nagłówek, plansza i ptaszki z poprzedniego (commit `6e2431d`, sprawdzone na żywo 15.12). Napisy dodane przed pierwszym filmem zostają.
 - Uszkodzony film: raport znika, komunikat „This browser cannot play that video” zostaje.
 - Film, napisy, ustawienia i raport zostają po odświeżeniu (film w IndexedDB, reszta w localStorage). Za duży film: „Video is too large to keep after reload”.
@@ -37,8 +38,8 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ### Sprawdzenie (Run check) – reguły automatyczne
 | Grupa | Reguła | Problem w raporcie |
 | --- | --- | --- |
-| File | Film 9:16 | „Video is horizontal”, „Video is not 9:16” |
-| File | Film co najmniej 1080 px szerokości | „Video resolution too low” |
+| File | Film lub obraz 9:16 | „Video / Image is horizontal”, „Video / Image is not 9:16” |
+| File | Film lub obraz co najmniej 1080 px szerokości | „Video / Image resolution too low” |
 | File | Żaden blok nie zaczyna się po końcu filmu | „Subtitle after the video ends” |
 | Safe zones | Nagłówek w ramce 250 / 340 / 90 px | „Headline under top bar”, „Headline below safe frame”, „Headline too close to the edge” |
 | Safe zones | Każdy blok napisów w ramce | „Subtitle outside safe frame” |
@@ -46,18 +47,22 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 | Safe zones | Tekst 24 px lub większy (ustawiony rozmiar) | „Headline / Subtitles text too small” |
 | Subtitles | Blok 3–8 słów | „Block too long”, „Block too short” |
 | Subtitles | Blok do 3 linii | „Too many lines” |
+| Subtitles | Jeden blok naraz (z pliku) | „Blocks overlap” |
+| Subtitles | Blok na ekranie 1 s lub dłużej (z pliku) | „Block too short to read” |
 | Subtitles | Są napisy | „No subtitles” (klik otwiera wybór pliku) |
 | End card | Plansza 1,5 s lub dłużej (początek zaznacza użytkownik w Edit → Timing) | „End card too short” |
 
-Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for YouTube Shorts”, „End card not marked”.
+Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for YouTube Shorts”, „End card not marked” (decyzja Hanny 15.12: zostaje informacją), „N blocks skipped”.
+
+Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline down 45 px in Edit → Text.”, „Split it into two blocks of 3–8 words.”, „Export it again at 1080 × 1920.”. Liczby (px, s) są wyliczone z wyniku.
 
 ### Raport
-- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość filmu.
-- Lista problemów w grupach. Klik: skok do sekundy, czerwona ramka i etykieta z liczbą na kadrze, zaznaczony wiersz. Na telefonie strona przewija się do kadru.
+- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość („video 0:24” albo „image 0:12”).
+- Lista problemów w grupach, pod każdym podpowiedź „jak poprawić”. Klik: skok do sekundy, czerwona ramka i etykieta z liczbą na kadrze, zaznaczony wiersz. Na telefonie strona przewija się do kadru.
 - Czerwone kropki problemów na osi czasu.
 - Pasek u góry: „Covered: …” (tylko aplikacje, które zasłaniają tekst), „Outside safe frame” albo „Safe zones clear: YouTube, TikTok, Reels”.
 - Przycisk główny: przy Pass „Open checklist”, w przykładzie „Load fixed version”, w innych przypadkach „Check again”.
-- „Download report”: plik `safeframe-report.txt` z wynikiem, problemami, regułami, informacjami i checklistą.
+- „Download report”: plik `safeframe-report.txt` z wynikiem, problemami (z linią „Fix: …”), regułami, informacjami i checklistą.
 
 ### Przykład
 - Zdjęcie gór, 24 s napisów, nagłówek „How I plan my week in 5 minutes”, plansza od 21,9 s.
@@ -65,11 +70,12 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 - „Load fixed version” wczytuje poprawione napisy i niższy nagłówek: Pass. Sprawdzone na żywo 15.12.
 
 ### Checklist
-- „From the report”: 4 punkty Auto (ramka, 24 px, bloki 3–8 słów, plansza).
+- „From the report”: 6 punktów Auto: plik 9:16 / 1080 × 1920, ramka, 24 px, bloki 3–8 słów i do 3 linii, jeden blok naraz i 1 s+, plansza.
+- Punkt Auto jest odhaczony tylko wtedy, gdy raport naprawdę go sprawdził i nie znalazł problemu. Film bez napisów: 0 of 11 (było 2 of 9). Plansza odhaczona dopiero po oznaczeniu.
 - „Check yourself”: 5 punktów (literówki, fakty, obejrzane na telefonie, licencja muzyki, pierwsze słowo nieucięte). Ptaszki zapamiętane.
 
 ### Rules („Short Standard”)
-- 6 grup, 20 reguł: Safe zones, Subtitles, Opening, Pace, File, End card. Oznaczenie Auto (sprawdza SafeFrame) albo Manual (sprawdzasz Ty). 8 reguł Auto, 12 Manual.
+- 6 grup, 23 reguły: Safe zones, Subtitles, Opening, Pace, File, End card. Oznaczenie Auto (sprawdza SafeFrame) albo Manual (sprawdzasz Ty). 11 reguł Auto, 12 Manual. Nowe 15.12: „One block on screen at a time”, „Each block on screen 1 s or longer”, „Blocks with a broken time are listed, not hidden”; plansza „(mark its start in Timing)”.
 
 ### Strefy platform
 - Nakładki YouTube Shorts, TikTok, Reels (pasek u góry, przyciski z prawej, opis na dole). Klik w wiersz pokazuje nakładkę i mówi, co jest zasłonięte.
@@ -85,7 +91,7 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 - Na telefonie notka: „Editing text and animation works best on a computer.”
 
 ### Wygląd i inne
-- Design system v2: ciemny granat i jasny ciepły, przełącznik słońce / księżyc, start według ustawień systemu. Fonty Geist (interfejs), JetBrains Mono (liczby), Space Grotesk (nazwa marki), wszystkie jako pliki.
+- Design system v2: ciemny granat i jasny ciepły, przełącznik słońce / księżyc, start według ustawień systemu. Fonty Geist (interfejs i nazwa w logo), JetBrains Mono (liczby), Space Grotesk (nagłówek powitania), wszystkie jako pliki.
 - Klawisze: Spacja (odtwarzanie), L (pętla), M (dźwięk), Esc (odznacz).
 - Telefon 375 px: kadr na całą szerokość, raport pod spodem, bez przewijania w bok.
 
@@ -96,10 +102,10 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 **Największa luka: Pass dotyczy stylu napisów w SafeFrame, nie w montażu.** Ramkę, 24 px i liczbę linii aplikacja liczy dla napisów narysowanych w swoim stylu (karta Subtitles: rozmiar, pozycja Y, szerokość). Jeśli w CapCut albo Premiere napisy dostaną inny rozmiar lub pozycję, Pass przestaje być prawdą. Raport tego nie mówi. Propozycja: raport i „Export for editing” podają liczby stylu, które trzeba powtórzyć w montażu (rozmiar w px, dół bloku na y, szerokość, font).
 
 **Niespójności (małe, ale widoczne):**
-1. Checklist odhacza „Text inside safe frame” i „Text 24 px or larger”, gdy nie ma żadnego tekstu (sprawdzone: film bez napisów, „2 of 9”).
-2. Grupa File nie ma punktu w Checklist.
-3. Plansza: w Rules i Checklist reguła „Auto”, a nieoznaczona plansza to tylko szara informacja. Pass i Checklist mówią wtedy co innego. **Decyzja Hanny:** problem czy informacja.
-4. Obraz: ekran powitalny przyjmuje tylko film, karta Background też obraz. Obraz nie ma sprawdzenia 9:16, a raport mówi „video 0:24”.
+1. ~~Checklist odhacza punkty bez tekstu~~ – poprawione 15.12 (`b0c034c`).
+2. ~~Grupa File nie ma punktu w Checklist~~ – poprawione 15.12 (`b0c034c`).
+3. ~~Plansza Auto kontra szara informacja~~ – decyzja Hanny: informacja; Rules i Checklist mówią „once you mark it” (`b0c034c`).
+4. ~~Obraz bez sprawdzenia 9:16~~ – poprawione 15.12 (`d8b2394`). Ekran powitalny nadal przyjmuje tylko film.
 5. „Check again” przy własnym filmie nic nie robi (raport odświeża się sam).
 6. „Headline under top bar”: chodzi o ramkę 250 px, nie o pasek platformy.
 7. Rozmiar „24 px” jest w Rules w grupie Subtitles, a w raporcie w grupie Safe zones.
@@ -107,24 +113,22 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 9. Czasy w raporcie są ucinane do pełnej sekundy (problem w 0:00,9 pokazuje „0:00”).
 10. Karta Animation (wejście nagłówka) zostaje z czasów edytora. Audytowi nie pomaga, ale nie przeszkadza, bo jest schowana.
 
-**Brakujące reguły z plików napisów** (już w planie): dwa bloki naraz, blok krótszy niż ok. 1 s, zepsuty blok pominięty bez słowa, film bez zapisanej długości (część WebM) wyłącza regułę „po końcu filmu”.
+**Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). Zostało: film bez zapisanej długości (część WebM) wyłącza regułę „po końcu filmu”.
 
 ## Repo i strona – stan
 
-- `main` lokalnie jest **2 commity przed GitHubem** (`bdc3cbe` i `42cdad7`, landing). Dlatego landingu nie ma na Vercelu (`/landing/` daje 404).
-- Bez commita: font Geist i nowy opis „Video resolution too low” w `index.html`, zasady fontów w `CLAUDE.md`, poprawki nagłówka na landingu, pliki Geist, `index_v25.html` i `index_v26.html`.
-- Poza repo (robocze): `przeglad-wizualny/`, `landing/figma-export/`, `test/`.
+- 15.12 wszystko wypchnięte: `da773b0` (Geist, PLAN, README), `bb47fc0` (logo), `edca206` (nagłówek landingu z Figmy), `5e0cb96` (reguły napisów), `d8b2394` (obraz), `b0c034c` (Checklist). `/landing/` działa na Vercelu.
+- Poza repo (robocze): `przeglad-wizualny/`, `landing/figma-export/`, `test/`, `.claude/`.
 - Commit i push tylko za zgodą Hanny.
 
 ## Do zrobienia przed oddaniem (kolejność)
 
 Punkty 2–4 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed każdą zmianą kopia `index_vN.html`.
 
-1. Commit i push zmian bez commita (po zgodzie Hanny). Sprawdzić landing na Vercelu.
-2. Reguły z pliku napisów: „Blocks overlap”, „Block too short to read” (krócej niż ok. 1 s), „1 block skipped”.
-3. Obraz: sprawdzenie 9:16 / 1080 × 1920 także dla obrazu.
+Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, obraz 9:16, uczciwa Checklist, podpowiedź „jak poprawić” przy każdym problemie.
+
 4. „Export for editing” obok „Download report”: oczyszczony `.srt` i `safeframe.json` (napisy z czasami, styl napisów, nagłówek, plansza, wynik). Zdanie w aplikacji: „SafeFrame does not change your video. It checks it.” Dodać liczby stylu (patrz ocena wyżej).
-5. Drobne: decyzja o planszy, komunikat po upuszczeniu PDF na ekranie powitalnym, „Check again”, WebM bez długości, Checklist bez tekstu, poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
+5. Drobne: komunikat po upuszczeniu PDF na ekranie powitalnym, „Check again” przy własnym filmie, WebM bez długości, czas z dziesiątą częścią sekundy, poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
 6. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
 7. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
 
@@ -143,4 +147,5 @@ Punkty 2–4 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed ka�
 
 - 04.11.2026: zadanie domowe z lekcji 1. Podgląd Shorta z animowanym tytułem, napisami i strefami platform.
 - 06.12.2026: kierunek „audytor jakości”, design system v2, raport Pass / Needs fixes, Checklist, Rules.
-- 15.12.2026: repo na GitHubie, Vercel, uczciwy werdykt, grupa File, przykład z „Load fixed version”, ekran powitalny, kolory granat / ciepły jasny, font Geist (bez commita).
+- 15.12.2026: repo na GitHubie, Vercel, uczciwy werdykt, grupa File, przykład z „Load fixed version”, ekran powitalny, kolory granat / ciepły jasny, font Geist.
+- 15.12.2026 w nocy: logo jak na landingu, reguły czasu z pliku napisów, sprawdzenie obrazu, uczciwa Checklist, podpowiedzi „jak poprawić”.
