@@ -61,7 +61,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 - Left: blue pixel mark + "SafeFrame" + `1080 × 1920 · 9:16` in mono, secondary colour.
 - Right: status, save note, New check (outline pill), theme toggle.
-- Status is calm: regular weight, secondary colour, 8px dot before it. Problem: red dot + "Covered: YouTube, TikTok, Reels". OK: blue dot + "Safe zones clear: YouTube, TikTok, Reels". Empty state: only "Your files stay in this browser".
+- Status is calm: regular weight, secondary colour, 8px dot before it. Problem: red dot + "Covered: …" with only the apps that cover text (the same as the safe-zone rows), or "Outside safe frame" when text breaks 250 / 340 / 90 but no app covers it. OK: blue dot + "Safe zones clear: YouTube, TikTok, Reels". Empty state: only "Your files stay in this browser".
 
 ### Shapes and layout
 

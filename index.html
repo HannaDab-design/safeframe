@@ -2493,6 +2493,7 @@
       res.title = hits.length ? hits.map(h => `${h.what}: ${h.area.toLowerCase()}`).join('\n') : '';
     }
 
+    zoneResults = results;
     report = buildReport(headBox, cues);
     renderReport();
     renderTopStatus();
@@ -2508,6 +2509,7 @@
     renderFrameMarks();
   }
   let zoneWarnHead = false, zoneWarnSubs = false;
+  let zoneResults = {};    // platform id -> covered areas, from the last check
 
   function buildReport(headBox, cues) {
     const issues = [];   // { key, group, el, title, detail, label, times: [], box }
@@ -2651,7 +2653,7 @@
         const row = itemRow(o, 'bad', o.t === null ? undefined : fmtTime(o.t), 'button');
         row.type = 'button';
         row.dataset.key = o.key;
-        row.title = o.action === 'addSubs' ? 'Add a subtitle file' : 'Jump to ' + fmtTime(o.t);
+        row.title = o.action === 'addSubs' ? 'Add a subtitle file' : o.t === null ? o.title : 'Jump to ' + fmtTime(o.t);
         row.classList.toggle('selected', o.key === selIssue);
         rows.append(row);
       }
@@ -2749,13 +2751,17 @@
     }
   }
 
-  // The safe frame is shared by all three apps, so one status covers them all.
+  // Same words as the safe-zone rows: name only the apps whose buttons really cover text.
+  // Text can break the stricter safe frame and still be clear on every app.
   function renderTopStatus() {
     const zw = $('zoneWarn');
     if (!inReport() || !report) { zw.textContent = ''; return; }
-    const bad = report.issues.some(i => i.key === 'safe-head' || i.key === 'safe-subs');
-    zw.classList.toggle('bad', bad);
-    zw.textContent = bad ? 'Covered: YouTube, TikTok, Reels' : 'Safe zones clear: YouTube, TikTok, Reels';
+    const covered = Object.entries(ZONES).filter(([id]) => (zoneResults[id] || []).length).map(([, z]) => z.short);
+    const outside = report.issues.some(i => i.key === 'safe-head' || i.key === 'safe-subs');
+    zw.classList.toggle('bad', covered.length > 0 || outside);
+    zw.textContent = covered.length ? 'Covered: ' + covered.join(', ')
+      : outside ? 'Outside safe frame'
+      : 'Safe zones clear: YouTube, TikTok, Reels';
   }
 
   // ---------- Checklist ----------
