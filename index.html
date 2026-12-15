@@ -699,7 +699,7 @@
           <p class="formats">MP4, MOV or WebM · 1080 × 1920</p>
           <button class="btn primary" id="dzChoose">Choose video</button>
           <button class="btn" id="dzSample">Try a sample Short</button>
-          <p class="note">Sample: 24 s clip with subtitles and 3 planted issues</p>
+          <p class="note">Sample: 24 s Short with subtitles and 3 planted issues</p>
         </div>
       </div>
     </div>
@@ -736,7 +736,7 @@
     <div id="uploadView">
       <section class="card">
         <h2 class="card-title">Check a Short</h2>
-        <p class="card-sub">Add a vertical video and its subtitles. SafeFrame checks them against the Short Standard.</p>
+        <p class="card-sub">Check your subtitles before you burn them in. Add the video and its subtitle file. SafeFrame checks them against the Short Standard.</p>
         <div class="rows">
           <div class="item">
             <span class="step">1</span>
@@ -745,7 +745,7 @@
           </div>
           <div class="item">
             <span class="step">2</span>
-            <div class="txt"><div class="t1">Subtitles</div><div class="t2" id="upSubSub">Needed for a Pass · .srt or .vtt</div></div>
+            <div class="txt"><div class="t1">Subtitles</div><div class="t2" id="upSubSub">Required · .srt or .vtt</div></div>
             <button class="btn" id="upSubBtn">Load…</button>
           </div>
         </div>
@@ -758,7 +758,7 @@
         <div class="plain-row"><span>Text 24 px or larger</span><span class="tag">Auto</span></div>
         <div class="plain-row"><span>Subtitle blocks: 3–8 words, up to 3 lines</span><span class="tag">Auto</span></div>
         <div class="plain-row"><span>End card visible 1.5 s or longer</span><span class="tag">Auto</span></div>
-        <div class="hint" style="margin-top:4px">Full list in Rules after the first check.</div>
+        <div class="hint" style="margin-top:4px">SafeFrame reads text from the subtitle file, not from the picture. Full list in Rules after the first check.</div>
       </section>
     </div>
 
@@ -1770,7 +1770,7 @@
     $('subHint').textContent = s
       ? `${s.cues.length} ${s.cues.length === 1 ? 'cue' : 'cues'}, ends at ${subsEnd().toFixed(2)} s. Drag the subtitles on the frame to move them.`
       : 'SRT or VTT. You can also drop the file onto the frame.';
-    $('upSubSub').textContent = s ? `${s.name} · ${s.cues.length} ${s.cues.length === 1 ? 'block' : 'blocks'}` : 'Needed for a Pass · .srt or .vtt';
+    $('upSubSub').textContent = s ? `${s.name} · ${s.cues.length} ${s.cues.length === 1 ? 'block' : 'blocks'}` : 'Required · .srt or .vtt';
     $('upSubBtn').textContent = s ? 'Change' : 'Load…';
     renderMediaUI();
   }
