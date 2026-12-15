@@ -63,6 +63,14 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - Right: status, save note, New check (outline pill), theme toggle.
 - Status is calm: regular weight, secondary colour, 8px dot before it. Problem: red dot + "Covered: …" with only the apps that cover text (the same as the safe-zone rows), or "Outside safe frame" when text breaks 250 / 340 / 90 but no app covers it. OK: blue dot + "Safe zones clear: YouTube, TikTok, Reels". Empty state: only "Your files stay in this browser".
 
+### Welcome screen (screen 00)
+
+- Figma frame `00 Welcome – start · light · poprawki` (node 131:1663). It lives in `index.html` as `#welcome`, a full-screen layer over the app.
+- It shows when no video or image is loaded, and again after New check. With a saved video the app opens directly.
+- It is a brand surface: the mark is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
+- Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
+- Phone: one column, no drop card.
+
 ### Shapes and layout
 
 - Desktop (1280 wide): stage card (frame + timeline) 896 wide, panel 348 wide, 12px between cards. Cards: 20px corner radius, 16px padding.

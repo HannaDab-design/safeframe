@@ -615,6 +615,92 @@
     border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 6px;
   }
 
+  /* ---------- Welcome (screen 00, before the app). A brand surface: violet mark and the gradients are allowed here only. ---------- */
+  .welcome {
+    position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column;
+    background: var(--bg-app); color: var(--text); overflow: auto;
+    --w-sky: #C5E5E3; --w-blob-top: rgba(254, 190, 212, 0.7); --w-blob-low: rgba(174, 242, 228, 0.55); --w-blob-mid: rgba(216, 210, 255, 0.25);
+    --w-frame: rgba(255, 255, 255, 0.85); --w-safe: rgba(11, 11, 11, 0.3);
+  }
+  :root:not([data-theme="light"]) .welcome {
+    --w-sky: var(--bg-panel); --w-blob-top: rgba(254, 190, 212, 0.22); --w-blob-low: rgba(174, 242, 228, 0.16); --w-blob-mid: rgba(216, 210, 255, 0.10);
+    --w-frame: rgba(21, 18, 54, 0.85); --w-safe: rgba(255, 255, 255, 0.3);
+  }
+  body.show-welcome { overflow: hidden; }
+  body.show-welcome .welcome { display: flex; }
+  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 24px; flex: none; }
+  .w-top .mark { width: 15px; height: 24px; }
+  .w-top .mark .cn, .w-top .mark .ph { fill: var(--brand-violet); }
+  .w-top .title { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  .w-top .std { margin-left: auto; margin-right: 16px; font: 500 12px var(--mono); letter-spacing: 0.06em; color: var(--text-dim); }
+  .w-body {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
+    padding: 12px 60px 32px 72px; min-height: 0;
+  }
+  .w-left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
+  .w-hero { margin: auto 0; padding-top: 24px; }
+  .w-eyebrow { margin: 0 0 12px; font: 500 13px var(--mono); letter-spacing: 0.06em; color: var(--text-accent); }
+  .w-hero h1 { margin: 0; font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+  .w-hero h1 .grad {
+    background: linear-gradient(92.7deg, #E1386F 25%, #3841ED 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .w-lead { margin: 18px 0 22px; max-width: 540px; font-size: 18px; font-weight: 400; line-height: 1.5; color: var(--text-dim); }
+  .w-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  .w-actions .btn { height: auto; padding: 14px 26px; font-size: 15px; font-weight: 700; }
+  .w-actions .btn:not(.primary) { border-color: var(--line-strong); }
+  :root[data-theme="light"] .w-actions .btn:not(.primary) { background: #FFFFFF; }
+  .w-note { margin: 18px 0 0; font-size: 13px; font-weight: 400; color: var(--text-dim); }
+  .w-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 204px)); gap: 12px; }
+  .w-step {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: var(--radius-card);
+    background: var(--bg-glass); border: 1px solid var(--line-glass);
+  }
+  .w-step .n { font: 500 13px var(--mono); color: var(--text-accent); }
+  .w-step b { font-size: 15px; }
+  .w-step span:last-child { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+  .w-card {
+    position: relative; overflow: hidden; align-self: stretch; max-height: 700px; min-height: 520px;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 0 0; gap: 24px;
+    border-radius: var(--radius-card); border: 1px solid var(--line-glass); background: var(--w-sky); cursor: pointer;
+  }
+  .w-card::before, .w-card::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .w-card::before { width: 910px; height: 910px; left: -114px; top: -285px; background: radial-gradient(closest-side, var(--w-blob-top), transparent); }
+  .w-card::after { width: 752px; height: 752px; left: -21px; top: 231px;
+    background: radial-gradient(closest-side, var(--w-blob-low), var(--w-blob-mid) 60%, transparent); }
+  .w-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .w-frame {
+    position: relative; z-index: 1; flex: 1; min-height: 0; aspect-ratio: 9 / 16;
+    background: var(--w-frame); border: 1px solid var(--line-strong);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .w-card.dragover .w-frame { border-color: var(--accent); }
+  .w-safe { position: absolute; left: 8.33%; right: 8.33%; top: 13.02%; bottom: 17.71%; border: 1px dashed var(--w-safe); }
+  .w-frame .lbl { position: absolute; font: 400 10px var(--mono); color: var(--text-dim); }
+  .w-frame .lbl.t { left: 5px; top: calc(13.02% - 7px); }
+  .w-frame .lbl.b { left: 5px; bottom: calc(17.71% - 7px); }
+  .w-frame .lbl.s { left: calc(8.33% + 4px); top: calc(13.02% + 4px); }
+  .w-frame .mark { width: 28px; height: 45px; margin-bottom: 16px; }
+  .w-frame .mark .cn, .w-frame .mark .ph { fill: var(--brand-violet); }
+  .w-frame h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .w-frame p { margin: 6px 0 0; font-size: 13px; font-weight: 400; color: var(--text-dim); }
+  .w-frame .fmt { margin-top: 14px; font: 400 11px var(--mono); }
+  .w-card > .w-sub { position: relative; z-index: 1; margin: 0 0 24px; font-size: 13px; font-weight: 400; color: var(--text-dim); }
+  @media (max-width: 900px) {
+    .w-top { height: 64px; padding: 0 16px; gap: 8px; }
+    .w-top .std { display: none; }
+    .w-top .theme-toggle { margin-left: auto; }
+    .w-body { display: block; padding: 24px 20px 32px; }
+    .w-left { gap: 32px; }
+    .w-hero { padding-top: 0; }
+    .w-hero h1 { font-size: 36px; }
+    .w-lead { font-size: 16px; }
+    .w-actions { flex-direction: column; gap: 10px; }
+    .w-actions .btn { width: 100%; }
+    .w-steps { grid-template-columns: 1fr; }
+    .w-card { display: none; }
+  }
+
   /* ---------- Phone ---------- */
   @media (max-width: 900px) {
     html, body { height: auto; }
@@ -651,6 +737,52 @@
 </script>
 </head>
 <body class="empty">
+  <section class="welcome" id="welcome" aria-label="Welcome">
+    <div class="w-top">
+      <svg class="mark" viewBox="0 0 20 32" aria-hidden="true"><path class="cn" d="M0 0h8v4H4v4H0zM12 0h8v8h-4V4h-4zM0 24h4v4h4v4H0zM16 24h4v8h-8v-4h4z"/><rect class="ph" x="8" y="12" width="4" height="8"/></svg>
+      <span class="title">SafeFrame</span>
+      <span class="std">SHORT STANDARD v1</span>
+      <div class="theme-toggle" role="group" aria-label="Colour mode">
+        <button type="button" data-theme="light" aria-label="Light mode" title="Light mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>
+        </button>
+        <button type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="w-body">
+      <div class="w-left">
+        <div class="w-hero">
+          <p class="w-eyebrow">VERTICAL SHORTS · 9:16</p>
+          <h1>Check your <span class="grad">Short</span><br>before you post.</h1>
+          <p class="w-lead">Add a vertical video and its subtitles. SafeFrame checks safe zones for YouTube, TikTok and Reels and gives you a clear Pass or a list of fixes.</p>
+          <div class="w-actions">
+            <button class="btn primary" id="wStart">Start a check</button>
+            <button class="btn" id="wSample">Try a sample Short</button>
+          </div>
+          <p class="w-note">No account. Your files stay in this browser.</p>
+        </div>
+        <div class="w-steps">
+          <div class="w-step"><span class="n">01</span><b>Add</b><span>Vertical video + subtitles</span></div>
+          <div class="w-step"><span class="n">02</span><b>Check</b><span>Issues at the exact second</span></div>
+          <div class="w-step"><span class="n">03</span><b>Pass</b><span>Fix it and post</span></div>
+        </div>
+      </div>
+      <div class="w-card" id="wCard" role="button" tabindex="0" aria-label="Drop a vertical video, or click to choose a file">
+        <div class="w-frame">
+          <div class="w-safe"></div>
+          <span class="lbl t">250</span><span class="lbl b">340</span><span class="lbl s">90</span>
+          <svg class="mark" viewBox="0 0 20 32" aria-hidden="true"><path class="cn" d="M0 0h8v4H4v4H0zM12 0h8v8h-4V4h-4zM0 24h4v4h4v4H0zM16 24h4v8h-8v-4h4z"/><rect class="ph" x="8" y="12" width="4" height="8"/></svg>
+          <h2>Drop a vertical video</h2>
+          <p>or click to choose a file</p>
+          <p class="fmt">MP4 · MOV · WebM · 1080 × 1920</p>
+        </div>
+        <p class="w-sub">Subtitles (.srt, .vtt) can be added next.</p>
+      </div>
+      <input type="file" id="wFile" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden>
+    </div>
+  </section>
   <header class="topbar">
     <div class="brand">
       <svg class="mark" width="20" height="32" viewBox="0 0 20 32" aria-hidden="true">
@@ -1847,6 +1979,7 @@
   }
   function loadBgFile(file) {
     if (!file) return;
+    showWelcome(false);
     setStatus(baseStatus());
     if (isVideoFile(file)) loadVideoFile(file);
     else if (isImageFile(file)) loadImageFile(file);
@@ -1914,14 +2047,19 @@
 
   // ---------- Drag & drop of any file ----------
   let dragDepth = 0;
-  window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; frameWrap.classList.add('dragover'); });
-  window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) frameWrap.classList.remove('dragover'); });
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; frameWrap.classList.add('dragover'); $('wCard').classList.add('dragover'); });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) { frameWrap.classList.remove('dragover'); $('wCard').classList.remove('dragover'); }
+  });
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => {
     e.preventDefault();
     dragDepth = 0;
     frameWrap.classList.remove('dragover');
+    $('wCard').classList.remove('dragover');
     const files = [...(e.dataTransfer?.files || [])];
+    if (files.length) showWelcome(false);
     const font = files.find(isFontFile);
     const sub = files.find(isSubFile);
     const bg = files.find(f => isVideoFile(f)) || files.find(isImageFile);
@@ -2914,6 +3052,7 @@
     shownSub = null;
     time = 0; parked = true;
     renderAll();
+    showWelcome(true);
   });
   $('upVideoBtn').addEventListener('click', () => $('bgFile').click());
   $('dzChoose').addEventListener('click', () => $('bgFile').click());
@@ -2956,6 +3095,7 @@ calls
 Try it this Sunday
 `;
   $('dzSample').addEventListener('click', () => {
+    showWelcome(false);
     pause();
     detachVideo();
     idbDel('bgVideo');
@@ -3075,16 +3215,32 @@ Try it this Sunday
   $('endSetBtn').addEventListener('click', () => { set({ endCardAt: Math.round(time * 10) / 10 }); renderEndCard(); scheduleCheck(); });
   $('endClearBtn').addEventListener('click', () => { set({ endCardAt: null }); renderEndCard(); scheduleCheck(); });
 
+  // ---------- Welcome (screen 00) ----------
+  // Shown before the app when nothing is loaded, and again after New check.
+  function showWelcome(on) {
+    document.body.classList.toggle('show-welcome', on);
+    for (const el of document.body.children) if (el.id !== 'welcome' && el.tagName !== 'SCRIPT') el.inert = on;
+    if (!on) requestAnimationFrame(fit);
+  }
+  // The app behind is inert while the welcome is open, so the welcome has its own file input.
+  $('wFile').addEventListener('change', (e) => { loadBgFile(e.target.files[0]); e.target.value = ''; });
+  $('wStart').addEventListener('click', () => $('wFile').click());
+  $('wSample').addEventListener('click', () => { showWelcome(false); $('dzSample').click(); });
+  $('wCard').addEventListener('click', () => $('wFile').click());
+  $('wCard').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('wFile').click(); }
+  });
+
   // ---------- Theme ----------
   function renderTheme() {
     const t = document.documentElement.getAttribute('data-theme') || 'dark';
-    for (const b of $('themeToggle').querySelectorAll('button')) {
+    for (const b of document.querySelectorAll('.theme-toggle button')) {
       const on = b.dataset.theme === t;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     }
   }
-  $('themeToggle').addEventListener('click', (e) => {
+  for (const tg of document.querySelectorAll('.theme-toggle')) tg.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-theme]');
     if (!b) return;
     document.documentElement.setAttribute('data-theme', b.dataset.theme);
@@ -3344,6 +3500,7 @@ Try it this Sunday
   state.highlights = normRanges(state.highlights || [], state.text.length);
   fit();
   renderAll();
+  showWelcome(!state.bg && !state.bgType);
 
   if (state.customFont) {
     registerFont(b64ToBuffer(state.customFont.b64))
