@@ -1,0 +1,6 @@
+# Files that stay in GitHub but are not served on the website.
+CLAUDE.md
+PLAN.md
+index_v*.html
+test-napisy.srt
+.gitignore
