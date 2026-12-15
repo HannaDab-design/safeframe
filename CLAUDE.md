@@ -9,32 +9,34 @@
 
 ## Design (SafeFrame design system v2)
 
-The app is called **SafeFrame** (top bar and browser tab title). Every change must keep this look. The source of truth is the Figma file "Kurs – SafeFrame", page `Design system v2 (06.12)`: screens 01–06 in dark and light, components in `Components – dark`, variables in the collection `SafeFrame v2`. The colours are defined once as CSS variables in `index.html` (dark values in `:root`, light values in `[data-theme="light"]`); use the variables, don't add new colours. Never use CKEditor colours or materials.
+The app is called **SafeFrame** (top bar and browser tab title). Every change must keep this look. The source of truth is the Figma file "Kurs – SafeFrame", page `Design system v2 (06.12)`: screens 01–06 in dark and light, components in `Components – dark navy` and `Components – light warm`, variables in the collection `SafeFrame v2`. The colours are defined once as CSS variables in `index.html` (dark values in `:root`, light values in `[data-theme="light"]`); use the variables, don't add new colours. Never use CKEditor colours or materials.
 
 ### Colours
 
 | Use | Dark | Light | Variable |
 | --- | --- | --- | --- |
-| App background | `#0B0B0B` | `#FFFFFF` | `--bg-app` |
-| Solid panels | `#1A1A1A` | `#F5F5F5` | `--bg-panel` |
-| Cards (glass in dark) | white 6% | `#F5F5F5` | `--bg-glass` |
-| Rows in cards | white 7% | `#FFFFFF` | `--bg-row` |
-| Inputs, inactive pills, tab track | `#262626` | `#EBEBEB` | `--bg-field` |
-| Dividers | `#2E2E2E` | `#EBEBEB` | `--line` |
-| Outlines, frame edge | `#3A3A3A` | `#DCDCDC` | `--line-strong` |
-| Card outline | white 14% | none | `--line-glass` |
+| App background | `#151236` | `#F7F6F4` | `--bg-app` |
+| Solid panels | `#1E1A45` | `#FFFFFF` | `--bg-panel` |
+| Cards (glass in dark) | white 6% | `#FFFFFF` | `--bg-glass` |
+| Rows in cards | white 7% | `#F7F6F4` | `--bg-row` |
+| Inputs, inactive pills, tab track | `#2A2656` | `#EFEEEA` | `--bg-field` |
+| Dividers | `#2C2858` | `#E2E2DE` | `--line` |
+| Outlines, frame edge, field hover | `#403B75` | `#CFCFCA` | `--line-strong`, `--bg-field-hover` |
+| Card outline | white 14% | `#E2E2DE` | `--line-glass` |
 | Main text | `#FFFFFF` | `#0B0B0B` | `--text` |
-| Secondary text (labels, hints) | `#9A9A9A` | `#6E6E6E` | `--text-dim` |
+| Secondary text (labels, hints) | `#A3A0C2` | `#6B6B6B` | `--text-dim` |
 | Small blue text (eyebrows, links) | `#7C8CFF` | `#3042EE` | `--text-accent` |
-| Problem text | `#FF3B4A` | `#D7192C` | `--text-warn` |
+| Problem text | `#FF6F6F` | `#D7192C` | `--text-warn` |
 | Action blue | `#3042EE` | `#3042EE` | `--accent` |
 | Text on blue | `#FFFFFF` | `#FFFFFF` | `--accent-ink` |
-| Problems (dots, frame outlines, labels) | `#FF3B4A` | `#FF3B4A` | `--warn` |
+| Problems (dots, frame outlines, labels) | `#FF6F6F` | `#FF6F6F` | `--warn` |
 | Text on red | `#000000` | `#000000` | `--warn-ink` |
 | Secondary button | `#D9D9D9` | `#FFFFFF` | `--light` |
 | Text on secondary button | `#000000` | `#0B0B0B` | `--light-ink` |
-| Info dot | `#9A9A9A` | `#8A8A8A` | `--info` |
+| Info dot | `#A3A0C2` | `#8A8A8A` | `--info` |
 | Brand violet (mark only) | `#8A3BE0` | `#8A3BE0` | `--brand-violet` |
+
+Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light is "light warm" (frame `Components – light warm`, node 143:628). Problem text in light mode stays `#D7192C`, because `#FF6F6F` on a light background is too pale for text.
 
 ### Colour rules
 
@@ -47,7 +49,7 @@ The app is called **SafeFrame** (top bar and browser tab title). Every change mu
 
 ### Effects (the only exceptions)
 
-- Glass cards in dark mode: `background: rgba(255,255,255,.06)`, `border: 1px solid rgba(255,255,255,.14)`, `backdrop-filter: blur(40px)`. In light mode cards are flat `#F5F5F5` with no outline.
+- Glass cards in dark mode: `background: rgba(255,255,255,.06)`, `border: 1px solid rgba(255,255,255,.14)`, `backdrop-filter: blur(40px)`. In light mode cards are flat `#FFFFFF` with a 1px `#E2E2DE` outline.
 - Shadow only on the selected element (selected issue row, active tab, active safe-zone row): `box-shadow: 0 6px 18px -2px rgba(23,31,89,.16), 0 1px 3px rgba(0,0,0,.06)`.
 
 ### Theme
