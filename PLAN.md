@@ -45,10 +45,10 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 | Safe zones | Każdy blok napisów w ramce | „Subtitle outside safe frame” |
 | Safe zones | Nagłówek nie zasłania napisów | „Headline covers subtitles” |
 | Safe zones | Tekst 24 px lub większy (ustawiony rozmiar) | „Headline / Subtitles text too small” |
-| Subtitles | Blok 3–8 słów | „Block too long”, „Block too short” |
+| Subtitles | Blok 3–8 słów | „Block too long”, „Too few words” |
 | Subtitles | Blok do 3 linii | „Too many lines” |
 | Subtitles | Jeden blok naraz (z pliku) | „Blocks overlap” |
-| Subtitles | Blok na ekranie 1 s lub dłużej (z pliku) | „Block too short to read” |
+| Subtitles | Blok na ekranie 1 s lub dłużej (z pliku) | „On screen too briefly” |
 | Subtitles | Są napisy | „No subtitles” (klik otwiera wybór pliku) |
 | End card | Plansza 1,5 s lub dłużej (początek zaznacza użytkownik w Edit → Timing) | „End card too short” |
 
@@ -71,7 +71,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 ### Checklist
 - „From the report”: 6 punktów Auto: plik 9:16 / 1080 × 1920, ramka, 24 px, bloki 3–8 słów i do 3 linii, jeden blok naraz i 1 s+, plansza.
-- Punkt Auto jest odhaczony tylko wtedy, gdy raport naprawdę go sprawdził i nie znalazł problemu. Film bez napisów: 0 of 11 (było 2 of 9). Plansza odhaczona dopiero po oznaczeniu.
+- Punkt Auto jest odhaczony tylko wtedy, gdy raport naprawdę go sprawdził i nie znalazł problemu. Film bez napisów: 0 of 11 (było 2 of 9). Bez oznaczonej planszy punkt „End card 1.5 s or longer” ma dopisek „Not marked” i odhaczasz go sama; po oznaczeniu planszy wraca do Auto.
 - „Check yourself”: 5 punktów (literówki, fakty, obejrzane na telefonie, licencja muzyki, pierwsze słowo nieucięte). Ptaszki zapamiętane.
 
 ### Rules („Short Standard”)
@@ -112,6 +112,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 8. Manual w Rules i „Check yourself” w Checklist to dwie różne listy („First subtitle starts with the first word” kontra „First word not cut off”).
 9. Czasy w raporcie są ucinane do pełnej sekundy (problem w 0:00,9 pokazuje „0:00”).
 10. Karta Animation (wejście nagłówka) zostaje z czasów edytora. Audytowi nie pomaga, ale nie przeszkadza, bo jest schowana.
+11. ~~„Block too short” i „Block too short to read” brzmią prawie tak samo~~ – decyzja Hanny 15.12: „Too few words” i „On screen too briefly”.
 
 **Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). Zostało: film bez zapisanej długości (część WebM) wyłącza regułę „po końcu filmu”.
 

@@ -2757,7 +2757,7 @@
       if (long.length) { const w = worst(long, 1); add({ key: 'words-long', group: 'Subtitles', el: 'sub', times: long.map(c => c.cue.start), boxes: long.map(c => c.box),
         title: 'Block too long', detail: `${w.words} words, limit 8` + (long.length > 1 ? ` · ${long.length} blocks` : ''), label: `${w.words} words · limit 8`, fix: 'Split it into two blocks of 3–8 words.' }); }
       if (short.length) { const w = worst(short, -1); add({ key: 'words-short', group: 'Subtitles', el: 'sub', times: short.map(c => c.cue.start), boxes: short.map(c => c.box),
-        title: 'Block too short', detail: `${w.words} ${w.words === 1 ? 'word' : 'words'}, minimum 3` + (short.length > 1 ? ` · ${short.length} blocks` : ''), label: `${w.words} ${w.words === 1 ? 'word' : 'words'} · min 3`, fix: 'Join it with the next or the previous block.' }); }
+        title: 'Too few words', detail: `${w.words} ${w.words === 1 ? 'word' : 'words'}, minimum 3` + (short.length > 1 ? ` · ${short.length} blocks` : ''), label: `${w.words} ${w.words === 1 ? 'word' : 'words'} · min 3`, fix: 'Join it with the next or the previous block.' }); }
       if (!long.length && !short.length) passed.push({ group: 'Subtitles', title: 'Subtitle blocks', detail: '3–8 words in every block' });
       const tall = cues.filter(c => c.lines > 3);
       if (tall.length) { const w = tall.slice().sort((p, q) => q.lines - p.lines)[0]; add({ key: 'lines', group: 'Subtitles', el: 'sub', times: tall.map(c => c.cue.start), boxes: tall.map(c => c.box),
@@ -2778,7 +2778,7 @@
       if (brief.length) { const w = brief.slice().sort((p, q) => (p.cue.end - p.cue.start) - (q.cue.end - q.cue.start))[0];
         const sec = (w.cue.end - w.cue.start).toFixed(1);
         add({ key: 'cue-brief', group: 'Subtitles', el: 'sub', times: brief.map(c => c.cue.start), boxes: brief.map(c => c.box),
-        title: 'Block too short to read', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
+        title: 'On screen too briefly', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
         label: `${sec} s · min 1 s`, fix: 'Keep it on screen 1 s or longer, or join it with the next block.' }); }
       if (!both.length && !brief.length) passed.push({ group: 'Subtitles', title: 'Block timing', detail: 'One block at a time, each 1 s or longer' });
     }
@@ -3019,7 +3019,10 @@
       { id: 'a-size', auto: true, text: 'Text 24 px or larger', on: ok('Text size') },
       { id: 'a-words', auto: true, text: 'Subtitle blocks 3–8 words, up to 3 lines', on: ok('Subtitle blocks') && ok('Lines per block') },
       { id: 'a-timing', auto: true, text: 'One block at a time, 1 s or longer', on: ok('Block timing') },
-      { id: 'a-end', auto: true, text: 'End card 1.5 s or longer', on: ended },
+      // An end card that is not marked cannot be checked: then you tick it yourself.
+      state.endCardAt === null || state.endCardAt === undefined
+        ? { id: 'endcard', auto: true, manual: true, tag: 'Not marked', text: 'End card 1.5 s or longer', on: !!state.manual.endcard }
+        : { id: 'a-end', auto: true, text: 'End card 1.5 s or longer', on: ended },
       ...MANUAL_CHECKS.map(([id, text]) => ({ id, auto: false, text, on: !!state.manual[id] }))
     ];
   }
@@ -3039,11 +3042,12 @@
         row.dataset.id = i.id;
         row.setAttribute('role', 'checkbox');
         row.setAttribute('aria-checked', String(i.on));
-        if (auto) { row.disabled = true; row.title = i.on ? 'Ticked by the report' : 'Not checked yet, or the report found an issue'; }
+        if (auto && !i.manual) { row.disabled = true; row.title = i.on ? 'Ticked by the report' : 'Not checked yet, or the report found an issue'; }
         const chk = el('span', 'check');
         chk.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l2.6 2.6L9 1.2"/></svg>';
         const txt = el('div', 'txt'); txt.append(el('div', 't1', i.text));
-        row.append(chk, txt, el('span', 'tag-plain', auto ? 'Auto' : 'Manual'));
+        if (i.manual && auto) row.title = 'End card not marked: tick it yourself, or mark its start in Edit → Timing';
+        row.append(chk, txt, el('span', 'tag-plain', i.tag || (auto ? 'Auto' : 'Manual')));
         rows.append(row);
       }
       box.append(rows);
