@@ -96,6 +96,8 @@
     min-width: 0;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
+  button.brand { border: 0; padding: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; }
+  button.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .mark { display: block; flex: none; }
   .mark .ph { fill: var(--text); }
   .mark .cn { fill: var(--accent); }
@@ -487,7 +489,10 @@
   .btn.tight { height: 24px; padding: 0 12px; font-size: 11.5px; }
   .btn.block { width: 100%; }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* Buttons share the row by their text; if both do not fit, the second goes to a new full-width row. */
+  .btn-pair { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-pair .btn { flex: 1 1 auto; padding: 0 16px; }
+  .preview-btns .btn { flex: 1 1 0; }   /* Play and Loop stay the same width */
   .preview-btns .btn { height: 40px; }
   .link-btn {
     background: none; border: 0; padding: 0; color: var(--text-dim); font-size: 12px; font-weight: 400; cursor: pointer;
@@ -803,13 +808,13 @@
     </div>
   </section>
   <header class="topbar">
-    <div class="brand">
+    <button type="button" class="brand" id="homeBtn" title="Home" aria-label="SafeFrame home">
       <svg class="mark" width="20" height="32" viewBox="0 0 20 32" aria-hidden="true">
         <path class="cn" d="M0 0h8v4H4v4H0zM12 0h8v8h-4V4h-4zM0 24h4v4h4v4H0zM16 24h4v8h-8v-4h4z"/>
         <rect class="ph" x="8" y="12" width="4" height="8"/>
       </svg>
       <span class="title">SafeFrame</span>
-    </div>
+    </button>
     <span class="meta">1080 × 1920 · 9:16</span>
     <span class="spacer"></span>
     <span class="zone-status" id="zoneWarn"></span>
@@ -3236,14 +3241,18 @@ Try it this Sunday
 
   // ---------- Welcome (screen 00) ----------
   // Shown before the app when nothing is loaded, and again after New check.
+  const hasWork = () => !!(state.bg || state.bgType);
   function showWelcome(on) {
+    // With a video or the sample loaded, the main button goes back to it instead of starting over.
+    if (on) $('wStart').textContent = hasWork() ? 'Back to your check' : 'Start a check';
     document.body.classList.toggle('show-welcome', on);
     for (const el of document.body.children) if (el.id !== 'welcome' && el.tagName !== 'SCRIPT') el.inert = on;
     if (!on) requestAnimationFrame(fit);
   }
   // The app behind is inert while the welcome is open, so the welcome has its own file input.
   $('wFile').addEventListener('change', (e) => { loadBgFile(e.target.files[0]); e.target.value = ''; });
-  $('wStart').addEventListener('click', () => $('wFile').click());
+  $('wStart').addEventListener('click', () => { if (hasWork()) showWelcome(false); else $('wFile').click(); });
+  $('homeBtn').addEventListener('click', () => { pause(); showWelcome(true); });
   $('wSample').addEventListener('click', () => { showWelcome(false); $('dzSample').click(); });
   $('wCard').addEventListener('click', () => $('wFile').click());
   $('wCard').addEventListener('keydown', (e) => {

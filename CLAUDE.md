@@ -67,6 +67,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 - Figma frame `00 Welcome – start · light · poprawki` (node 131:1663). It lives in `index.html` as `#welcome`, a full-screen layer over the app.
 - It shows when no video or image is loaded, and again after New check. With a saved video the app opens directly.
+- The logo in the app top bar opens the welcome screen and keeps the video, subtitles and report. Then the main button says "Back to your check" and returns to the app. New check clears everything and opens the welcome screen.
 - It is a brand surface: the mark is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
 - Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
 - Below 1024 px wide (and on a phone): one column, no drop card. From 1024 to 1200 px the card is 380 wide and the headline 56 px.
