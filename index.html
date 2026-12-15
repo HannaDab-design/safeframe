@@ -1237,6 +1237,10 @@
       ['Labels stay about 2 s', 'Manual'],
       ['One calm camera move, 0.9–1 s', 'Manual']
     ]},
+    { id: 'file', name: 'File', rules: [
+      ['Vertical video 9:16, 1080 × 1920 or larger', 'Auto'],
+      ['No subtitle after the video ends', 'Auto']
+    ]},
     { id: 'end', name: 'End card', rules: [
       ['End card with CTA visible 1.5 s or longer', 'Auto'],
       ['Logo not higher than 250 px', 'Manual'],
@@ -2564,8 +2568,25 @@
         title: 'Too many lines', detail: `${w.lines} lines, limit 3` + (tall.length > 1 ? ` · ${tall.length} blocks` : ''), label: `${w.lines} lines · limit 3` }); }
       else passed.push({ group: 'Subtitles', title: 'Lines per block', detail: 'Up to 3 lines' });
     }
+    // File: size and shape of the video, and subtitles that start after it ends.
+    const vidLen = videoDur();
+    if (hasVideo() && video.videoWidth && video.videoHeight) {
+      const vw = video.videoWidth, vh = video.videoHeight, ratio = vw / vh;
+      const size = `${vw} × ${vh}`;
+      if (Math.abs(ratio - 9 / 16) > 0.01) add({ key: 'file-ratio', group: 'File', el: null, times: [],
+        title: vw > vh ? 'Video is horizontal' : 'Video is not 9:16', detail: `${size}, needs 1080 × 1920 (9:16)`, label: '' });
+      else if (vw < 1080) add({ key: 'file-size', group: 'File', el: null, times: [],
+        title: 'Video resolution too low', detail: `${size}, needs 1080 × 1920`, label: '' });
+      else passed.push({ group: 'File', title: 'Video format', detail: `${size} · 9:16` });
+    }
+    if (hasSubs && vidLen) {
+      const late = cues.filter(c => c.cue.start >= vidLen - 0.05);
+      if (late.length) add({ key: 'file-late', group: 'File', el: null, times: late.map(c => c.cue.start),
+        title: 'Subtitle after the video ends', detail: `Video ends at ${vidLen.toFixed(1)} s` + (late.length > 1 ? ` · ${late.length} blocks` : ''), label: '' });
+      else passed.push({ group: 'File', title: 'Subtitle timing', detail: 'All blocks start before the video ends' });
+    }
     // End card
-    const len = fullLen();
+    const len = vidLen || fullLen();
     if (state.endCardAt !== null && state.endCardAt !== undefined) {
       const shown = Math.max(0, len - state.endCardAt);
       if (shown < 1.5) add({ key: 'endcard', group: 'End card', el: null, times: [state.endCardAt],
@@ -2577,14 +2598,15 @@
     // Without subtitles most rules cannot run, so the check cannot pass.
     if (!hasSubs) add({ key: 'no-subs', group: 'Subtitles', el: null, times: [], action: 'addSubs',
       title: 'No subtitles', detail: 'Add an .srt or .vtt file to check them', label: '' });
-    info.unshift({ title: `Length ${fmtTime(len)}`, detail: 'Info only, not an error' });
+    info.unshift({ title: `Length ${fmtTime(len)}`,
+      detail: len > 180 ? 'Over 3 min: too long for YouTube Shorts' : 'Info only, not an error' });
 
     for (const i of issues) i.t = i.times.length ? Math.min(...i.times) : null;
     return { issues, passed, info, len };
   }
 
   // ---------- Report rendering ----------
-  const GROUP_ORDER = ['Safe zones', 'Subtitles', 'End card'];
+  const GROUP_ORDER = ['File', 'Safe zones', 'Subtitles', 'End card'];
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
