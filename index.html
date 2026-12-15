@@ -81,7 +81,7 @@
     color: var(--text);
     font: 400 13px/1.4 var(--font);
     display: grid;
-    grid-template-rows: 56px 1fr;
+    grid-template-rows: 64px 1fr;
     grid-template-columns: 1fr 348px;
     /* Max width 1440: on wider screens the app stays in the middle. */
     padding-inline: max(0px, calc((100% - 1440px) / 2));
@@ -97,17 +97,19 @@
   .topbar {
     grid-column: 1 / -1;
     display: flex; align-items: center; gap: 16px;
-    padding: 0 24px;
+    /* Left padding as on the landing (.wrap), so the logo stays in the same place. */
+    padding: 0 24px 0 72px;
     background: var(--bg-app);
     min-width: 0;
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   button.brand { border: 0; padding: 0; background: none; color: inherit; cursor: pointer; border-radius: 6px; }
   button.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .mark { display: block; flex: none; }
-  .mark .ph { fill: var(--text); }
-  .mark .cn { fill: var(--accent); }
-  .topbar .title { font-family: var(--brand-font); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  /* The logo is the same as on the landing: one colour (text colour), 15 × 24, Geist 600. */
+  .mark .ph, .mark .cn { fill: var(--text); }
+  .topbar .mark { width: 15px; height: 24px; }
+  .topbar .title, .w-top .title { font-family: var(--font); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
   .topbar .meta { font: 400 11px var(--mono); color: var(--text-dim); margin-left: -4px; }
   .topbar .spacer { flex: 1; }
   .topbar .status { color: var(--text-dim); font-size: 12px; font-weight: 400; white-space: nowrap; }
@@ -642,11 +644,9 @@
   body.show-welcome { overflow: hidden; }
   body.show-welcome .welcome { display: flex; }
   /* Same side padding as .w-body, so the logo lines up with the text and the toggle with the card. */
-  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 72px; flex: none;
+  .w-top { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 60px 0 72px; flex: none;
     width: 100%; max-width: 1440px; margin: 0 auto; }
   .w-top .mark { width: 15px; height: 24px; }
-  .w-top .mark .cn, .w-top .mark .ph { fill: var(--brand-violet); }
-  .w-top .title { font-family: var(--brand-font); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
   .w-top .std { margin-left: auto; margin-right: 16px; font: 500 12px var(--font); letter-spacing: 0.04em; color: var(--text-dim); }
   .w-body {
     display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
@@ -707,6 +707,7 @@
   @media (max-width: 1200px) {
     .w-body { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 12px 32px 24px 40px; }
     .w-top { padding: 0 32px 0 40px; }
+    .topbar { padding-left: 40px; }
     .w-hero h1 { font-size: 56px; }
   }
   /* Below 1024 the two columns do not fit: one column without the drop card, as on a phone. */
@@ -716,10 +717,10 @@
     .w-left { max-width: 640px; }
   }
   @media (max-width: 900px) {
-    .w-top { height: 64px; padding: 0 20px; gap: 8px; }
+    .w-top { height: 64px; padding: 0 20px 0 40px; }
     .w-top .std { display: none; }
     .w-top .theme-toggle { margin-left: auto; }
-    .w-body { display: block; padding: 24px 20px 32px; }
+    .w-body { display: block; padding: 24px 20px 32px 40px; }
     .w-left { gap: 32px; }
     .w-hero { padding-top: 0; }
     .w-hero h1 { font-size: 36px; }
@@ -734,8 +735,7 @@
   @media (max-width: 900px) {
     html, body { height: auto; }
     body { display: block; overflow: auto; overflow-x: hidden; padding-bottom: 24px; }
-    .topbar { height: 64px; padding: 0 16px; gap: 8px; }
-    .brand { gap: 8px; }
+    .topbar { height: 64px; padding: 0 16px 0 40px; gap: 8px; }
     .topbar .meta, .topbar .status, .zone-status { display: none; }
     .theme-toggle { order: 2; }
     #newCheckBtn { order: 3; }
@@ -753,6 +753,12 @@
     .panel { padding: 0 16px; overflow: visible; }
     .play-card, .edit-group { display: none !important; }
     .mobile-note { display: block; color: var(--text-dim); font-size: 12px; font-weight: 400; margin: 4px 0 0; }
+  }
+  /* Small phone: logo 20 px from the edge in a 60 px bar, as on the landing. */
+  @media (max-width: 640px) {
+    .topbar, .w-top { height: 60px; padding-left: 20px; }
+    .w-top { padding-right: 20px; }
+    .w-body { padding-left: 20px; }
   }
 </style>
 <script>

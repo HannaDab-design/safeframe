@@ -43,7 +43,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - **Blue = action.** Blue is used only for: the main button (Play, Choose video, Run check), the active tab and active toggle, slider fills, the playhead and progress bar, focus rings, the selected row outline, the selection outline on the frame, and the OK dot (Pass). Text on blue is white.
 - **Red = problems only.** Red dots, red outlines of problem areas on the frame, red labels on the frame (black text), red issue dots on the timeline. Never on buttons or controls.
 - **Grey = information.** Info rows (for example "Length 0:24") and neutral marks use the grey dot.
-- **Violet only in the brand mark** (and brand surfaces outside the app: landing, video boards). In the app the mark is blue.
+- **Violet only in the big mark on the welcome drop card** (and video boards). The logo in the top bars (landing, welcome, app) is one colour: the text colour (white in dark, black in light).
 - No other accent colours. No gradients in the app (except the hard-edged slider fill). No glows, no grid backgrounds, no emojis, no decorations.
 - The video frame shows the video as it is: it never changes with the theme (dark video stays dark in light mode). The empty upload frame is interface, so it follows the theme.
 
@@ -59,7 +59,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 ### Top bar
 
-- Left: blue pixel mark + "SafeFrame" + `1080 × 1920 · 9:16` in mono, secondary colour.
+- Left: the logo exactly as on the landing: pixel mark 15 × 24 in the text colour, 10px gap, "SafeFrame" in Geist 600 20px. Bar 64px high (60px below 640px). Logo left edge as the landing `.wrap`: 72px (40px below 1200px, 20px below 640px), so the logo does not move between landing, welcome and app. Then `1080 × 1920 · 9:16` in mono, secondary colour.
 - Right: status, save note, New check (outline pill), theme toggle.
 - Status is calm: regular weight, secondary colour, 8px dot before it. Problem: red dot + "Covered: …" with only the apps that cover text (the same as the safe-zone rows), or "Outside safe frame" when text breaks 250 / 340 / 90 but no app covers it. OK: blue dot + "Safe zones clear: YouTube, TikTok, Reels". Empty state: only "Your files stay in this browser".
 
@@ -68,7 +68,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - Figma frame `00 Welcome – start · light · poprawki` (node 131:1663). It lives in `index.html` as `#welcome`, a full-screen layer over the app.
 - It shows when no video or image is loaded, and again after New check. With a saved video the app opens directly.
 - The logo in the app top bar opens the welcome screen and keeps the video, subtitles and report. Then the main button says "Back to your check" and returns to the app. New check clears everything and opens the welcome screen. A new video that replaces the previous one also starts a fresh check (subtitles, headline, end card are cleared); subtitles added before the first video stay.
-- It is a brand surface: the mark is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
+- It is a brand surface: the mark in the drop card is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
 - Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
 - Below 1024 px wide (and on a phone): one column, no drop card. From 1024 to 1200 px the card is 380 wide and the headline 56 px.
 
@@ -91,7 +91,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 - Interface and headings: **Geist** (since 15.12.2026; Space Grotesk was too heavy). The look follows the Paper website: light, tight headings, hierarchy by colour, not by weight.
 - Numbers only (times, px, limits, counters, sizes like `1080 × 1920`, labels on the frame): **JetBrains Mono**. Group titles, eyebrows and Auto / Manual tags use Geist.
-- **Space Grotesk** is a brand font only: the "SafeFrame" name in the top bars and the welcome headline. It also stays as a font choice for the video headline.
+- **Space Grotesk** is a brand font only: the welcome headline. The "SafeFrame" name in the top bars uses Geist 600, as on the landing (since 15.12.2026). It also stays as a font choice for the video headline.
 - All three fonts are included as woff2 files in the `fonts/` folder next to `index.html` (OFL licence), so the app works offline. No font downloads from the internet.
 - Weights: body 400, buttons, tabs and headings 600, no 700 except the brand font. Headings have negative letter spacing (verdict −3%, section heading −1.5%).
 - Sizes (from Figma text styles): Heading/L 28 (verdict), Heading/M 20, Section heading 15 semibold, Body 13 regular, Label 12 secondary colour, Button 14 semibold, Group title 11 uppercase +4% letter spacing secondary colour, Number mono 13, Small mono 11.
