@@ -1391,6 +1391,8 @@
       ['3–8 words per block', 'Auto'],
       ['Up to 3 lines', 'Auto'],
       ['All text 24 px or larger', 'Auto'],
+      ['One block on screen at a time', 'Auto'],
+      ['Each block on screen 1 s or longer', 'Auto'],
       ['One key word highlighted', 'Manual']
     ]},
     { id: 'open', name: 'Opening', rules: [
@@ -1406,7 +1408,8 @@
     ]},
     { id: 'file', name: 'File', rules: [
       ['Vertical video 9:16, 1080 × 1920 or larger', 'Auto'],
-      ['No subtitle after the video ends', 'Auto']
+      ['No subtitle after the video ends', 'Auto'],
+      ['Blocks with a broken time are listed, not hidden', 'Auto']
     ]},
     { id: 'end', name: 'End card', rules: [
       ['End card with CTA visible 1.5 s or longer', 'Auto'],
@@ -1645,17 +1648,21 @@
   function parseSubs(raw) {
     const text = raw.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
     const cues = [];
+    const skipped = [];   // blocks with a time line that SafeFrame cannot show: { start, why }
     for (const block of text.split(/\n{2,}/)) {
       const lines = block.split('\n');
       const ti = lines.findIndex(l => l.includes('-->'));
       if (ti < 0) continue;
       const [a, b] = lines[ti].split('-->');
       const start = parseTime(a), end = parseTime(b || '');
-      if (start === null || end === null || end <= start) continue;
       const body = cleanCueText(lines.slice(ti + 1).join('\n'));
+      if (start === null || end === null) { skipped.push({ start, why: 'time' }); continue; }
+      if (end <= start) { skipped.push({ start, why: 'order' }); continue; }
       if (body) cues.push({ start, end, text: body });
     }
-    return cues.sort((p, q) => p.start - q.start);
+    cues.sort((p, q) => p.start - q.start);
+    cues.skipped = skipped;
+    return cues;
   }
   function cueTextAt(t) {
     if (!state.subs) return '';
@@ -2063,9 +2070,10 @@
     try {
       const cues = parseSubs(await file.text());
       if (!cues.length) { setStatus('No subtitles found in that file', true, true); return; }
-      set({ subs: { name: file.name, cues } });
+      set({ subs: { name: file.name, cues, skipped: cues.skipped } });
       shownSub = null;
       renderSubsPanel();
+      renderView();   // the upload card hint changes once subtitles are in
       draw();
       scheduleCheck();
     } catch (e) {
@@ -2744,6 +2752,33 @@
       if (tall.length) { const w = tall.slice().sort((p, q) => q.lines - p.lines)[0]; add({ key: 'lines', group: 'Subtitles', el: 'sub', times: tall.map(c => c.cue.start), boxes: tall.map(c => c.box),
         title: 'Too many lines', detail: `${w.lines} lines, limit 3` + (tall.length > 1 ? ` · ${tall.length} blocks` : ''), label: `${w.lines} lines · limit 3` }); }
       else passed.push({ group: 'Subtitles', title: 'Lines per block', detail: 'Up to 3 lines' });
+      // Timing from the file: two blocks on screen at once, or a block too brief to read.
+      const both = [];
+      let lastEnd = -1;
+      for (const c of cues) {
+        if (c.cue.start < lastEnd - 0.01) both.push({ c, d: lastEnd - c.cue.start });
+        lastEnd = Math.max(lastEnd, c.cue.end);
+      }
+      if (both.length) { const w = both.slice().sort((p, q) => q.d - p.d)[0]; add({ key: 'cue-overlap', group: 'Subtitles', el: 'sub',
+        times: both.map(x => x.c.cue.start), boxes: both.map(x => x.c.box),
+        title: 'Blocks overlap', detail: `Two blocks on screen at once for ${w.d.toFixed(1)} s` + (both.length > 1 ? ` · ${both.length} blocks` : ''),
+        label: `${w.d.toFixed(1)} s overlap` }); }
+      const brief = cues.filter(c => c.cue.end - c.cue.start < 1 - 0.005);
+      if (brief.length) { const w = brief.slice().sort((p, q) => (p.cue.end - p.cue.start) - (q.cue.end - q.cue.start))[0];
+        const sec = (w.cue.end - w.cue.start).toFixed(1);
+        add({ key: 'cue-brief', group: 'Subtitles', el: 'sub', times: brief.map(c => c.cue.start), boxes: brief.map(c => c.box),
+        title: 'Block too short to read', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
+        label: `${sec} s · min 1 s` }); }
+      if (!both.length && !brief.length) passed.push({ group: 'Subtitles', title: 'Block timing', detail: 'One block at a time, each 1 s or longer' });
+    }
+    // Blocks the file has but SafeFrame cannot show (bad time, or end before start).
+    const skipped = (state.subs && state.subs.skipped) || [];
+    if (skipped.length) {
+      const n = skipped.length, order = skipped.filter(x => x.why === 'order');
+      const at = skipped.filter(x => x.start !== null).map(x => fmtTime(x.start));
+      info.push({ title: `${n} ${n === 1 ? 'block' : 'blocks'} skipped`,
+        detail: (order.length === n ? (n === 1 ? 'Its end time is before its start time' : 'Their end times are before their start times')
+          : 'The time line could not be read') + (at.length ? ` · at ${at.join(', ')}` : '') });
     }
     // File: size and shape of the video, and subtitles that start after it ends.
     const vidLen = videoDur();
