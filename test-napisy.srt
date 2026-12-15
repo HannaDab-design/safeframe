@@ -1,0 +1,15 @@
+1
+00:00:00,500 --> 00:00:03,000
+This is the first subtitle line.
+
+2
+00:00:03,200 --> 00:00:06,000
+And this one is a bit longer, so it wraps into two lines.
+
+3
+00:00:06,200 --> 00:00:09,000
+Does it stay clear of the buttons?
+
+4
+00:00:09,200 --> 00:00:12,000
+Last line of the test.

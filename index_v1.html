@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Entrance Designer</title>
+<style>
+  :root {
+    --bg-app: #1a1a1a;
+    --bg-panel: #1f1f1f;
+    --bg-stage: #2b2b2b;
+    --bg-field: #2a2a2a;
+    --bg-field-hover: #323232;
+    --line: #333333;
+    --line-strong: #444444;
+    --text: #e6e6e6;
+    --text-dim: #9a9a9a;
+    --text-faint: #6b6b6b;
+    --accent: #0d99ff;
+    --accent-tint: rgba(13, 153, 255, 0.16);
+    --radius: 4px;
+    --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg-app);
+    color: var(--text);
+    font: 12px/1.4 var(--font);
+    display: grid;
+    grid-template-rows: 40px 1fr;
+    grid-template-columns: 1fr 288px;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-panel);
+  }
+  .topbar .title { font-weight: 600; font-size: 12px; }
+  .topbar .meta { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .topbar .spacer { flex: 1; }
+  .topbar .status { color: var(--text-faint); }
+  .topbar .status.warn { color: #e0a040; }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--bg-stage);
+    min-width: 0; min-height: 0;
+  }
+  .canvas {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .frame-wrap { position: relative; flex: none; }
+  .frame {
+    position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1920px;
+    transform-origin: 0 0;
+    background: #0e0e0e center / cover no-repeat;
+    overflow: hidden;
+    --px: 1px;
+  }
+  .frame-wrap::after {
+    content: ""; position: absolute; inset: -1px;
+    border: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+  .frame-wrap.dragover::after { border-color: var(--accent); border-width: 2px; inset: -2px; }
+  .placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 180px;
+    color: #4a4a4a; font: 500 30px/1.5 var(--font); text-align: center;
+    pointer-events: none;
+  }
+  .frame.has-bg .placeholder { display: none; }
+  .guide { position: absolute; background: var(--accent); display: none; pointer-events: none; }
+  .guide.v { left: 540px; top: 0; bottom: 0; width: var(--px); transform: translateX(-50%); }
+  .guide.h { top: 960px; left: 0; right: 0; height: var(--px); transform: translateY(-50%); }
+  .guide.show { display: block; }
+
+  .text-box {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    max-width: 960px;
+    width: max-content;
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: var(--font);
+    cursor: move;
+    touch-action: none;
+  }
+  .text-box::after {
+    content: ""; position: absolute;
+    inset: calc(var(--px) * -6);
+    border: var(--px) solid transparent;
+    pointer-events: none;
+  }
+  .text-box:hover::after { border-color: rgba(13, 153, 255, 0.5); }
+  .text-box.selected::after { border-color: var(--accent); }
+  .frame.playing .text-box::after { border-color: transparent; }
+  .text-inner { display: block; will-change: transform, opacity; }
+
+  /* ---------- Transport ---------- */
+  .transport {
+    flex: none; height: 52px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-panel);
+  }
+  .time {
+    font-variant-numeric: tabular-nums; color: var(--text-dim);
+    min-width: 92px;
+  }
+  .time b { color: var(--text); font-weight: 500; }
+  .track {
+    position: relative; flex: 1; height: 24px; cursor: ew-resize;
+  }
+  .track .rail {
+    position: absolute; left: 0; right: 0; top: 10px; height: 4px;
+    background: #2c2c2c; border-radius: 2px; overflow: hidden;
+  }
+  .track .seg { position: absolute; top: 0; bottom: 0; }
+  .track .seg.delay { background: #3a3a3a; }
+  .track .seg.anim { background: #5a5a5a; }
+  .track .head {
+    position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px;
+    background: var(--text);
+  }
+  .legend { display: flex; gap: 12px; color: var(--text-faint); }
+  .legend span::before {
+    content: ""; display: inline-block; width: 8px; height: 4px; margin-right: 6px;
+    vertical-align: middle; border-radius: 1px; background: #3a3a3a;
+  }
+  .legend span.a::before { background: #5a5a5a; }
+
+  /* ---------- Panel ---------- */
+  .panel {
+    background: var(--bg-panel);
+    border-left: 1px solid var(--line);
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .section { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); }
+  .section-title {
+    font-weight: 600; font-size: 11px; color: var(--text);
+    margin: 0 0 12px;
+  }
+  .row { margin-top: 10px; }
+  .row:first-of-type { margin-top: 0; }
+  .label {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--text-dim); font-size: 11px; margin-bottom: 6px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hidden { display: none !important; }
+
+  .field {
+    width: 100%; height: 28px;
+    background: var(--bg-field);
+    border: 1px solid transparent; border-radius: var(--radius);
+    padding: 0 8px; outline: none;
+  }
+  .field:hover { background: var(--bg-field-hover); }
+  .field:focus { border-color: var(--accent); background: var(--bg-field); }
+  textarea.field { height: auto; min-height: 64px; padding: 6px 8px; resize: vertical; line-height: 1.4; user-select: text; }
+  .prefixed { position: relative; }
+  .prefixed .pfx {
+    position: absolute; left: 8px; top: 0; height: 28px; line-height: 28px;
+    color: var(--text-faint); pointer-events: none; font-size: 11px;
+  }
+  .prefixed .field { padding-left: 22px; font-variant-numeric: tabular-nums; }
+
+  .num {
+    width: 56px; height: 22px; text-align: right;
+    background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+    color: var(--text); padding: 0 4px; outline: none;
+    font-variant-numeric: tabular-nums; font-size: 11px;
+  }
+  .num:hover { background: var(--bg-field); }
+  .num:focus { border-color: var(--accent); background: var(--bg-field); }
+  .num-wrap { display: flex; align-items: center; gap: 2px; color: var(--text-faint); }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 16px; background: transparent; margin: 0; display: block;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line-strong); border-radius: 1px; }
+  input[type=range]::-moz-range-track { height: 2px; background: var(--line-strong); border-radius: 1px; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--text); border: none; margin-top: -5px;
+  }
+  input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--text); border: none; }
+  input[type=range]:focus { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--accent); }
+  input[type=range]:disabled { opacity: 0.35; }
+
+  .seg-ctrl {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    background: var(--bg-field); border-radius: var(--radius); padding: 2px; gap: 2px;
+  }
+  .seg-ctrl.two-rows { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .seg-ctrl button {
+    height: 26px; border: 1px solid transparent; border-radius: 3px;
+    background: transparent; color: var(--text-dim); cursor: pointer; padding: 0 6px;
+    white-space: nowrap;
+  }
+  .seg-ctrl button:hover { color: var(--text); background: var(--bg-field-hover); }
+  .seg-ctrl button.active { background: var(--accent-tint); color: var(--accent); border-color: var(--accent); }
+
+  .btn {
+    height: 28px; padding: 0 12px; border-radius: var(--radius);
+    border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--bg-field-hover); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  .btn.primary:hover { background: #2aa5ff; }
+  .btn.toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.small { height: 24px; padding: 0 8px; font-size: 11px; }
+  .btn.ghost { border-color: transparent; color: var(--text-dim); }
+  .btn.ghost:hover { color: var(--text); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .preview-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .color-row { display: flex; gap: 8px; }
+  .swatch {
+    position: relative; width: 28px; height: 28px; flex: none;
+    border-radius: var(--radius); border: 1px solid var(--line-strong); overflow: hidden;
+  }
+  .swatch input { position: absolute; inset: -8px; width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer; opacity: 0; }
+  .swatch .chip { position: absolute; inset: 0; pointer-events: none; }
+
+  .bg-row { display: flex; gap: 8px; align-items: center; }
+  .bg-name { flex: 1; min-width: 0; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .curve { display: block; width: 100%; height: 88px; background: var(--bg-field); border-radius: var(--radius); margin-top: 10px; }
+  .hint { color: var(--text-faint); font-size: 11px; margin-top: 8px; }
+  kbd {
+    font: 10px var(--font); color: var(--text-dim);
+    border: 1px solid var(--line-strong); border-radius: 3px; padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="title">Text Entrance</span>
+    <span class="meta">1080 × 1920 · 9:16</span>
+    <span class="spacer"></span>
+    <span class="status" id="status">Saved in this browser</span>
+    <button class="btn small ghost" id="resetBtn" title="Restore default settings">Reset</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="canvas" id="canvas">
+      <div class="frame-wrap" id="frameWrap">
+        <div class="frame" id="frame">
+          <div class="placeholder">Drop a background image here</div>
+          <div class="guide v" id="guideV"></div>
+          <div class="guide h" id="guideH"></div>
+          <div class="text-box" id="textBox"><span class="text-inner" id="textInner"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="transport">
+      <div class="time"><b id="timeNow">0.00</b> / <span id="timeTotal">0.00</span> s</div>
+      <div class="track" id="track" title="Drag to scrub">
+        <div class="rail">
+          <div class="seg delay" id="segDelay"></div>
+          <div class="seg anim" id="segAnim"></div>
+        </div>
+        <div class="head" id="head"></div>
+      </div>
+      <div class="legend"><span>Delay</span><span class="a">Animation</span></div>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <section class="section">
+      <div class="preview-btns">
+        <button class="btn primary" id="playBtn" title="Play once (Space)">Play</button>
+        <button class="btn toggle" id="loopBtn" title="Repeat the animation (L)">Loop</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Background</h2>
+      <div class="bg-row">
+        <span class="bg-name" id="bgName">No image</span>
+        <button class="btn small" id="bgPick">Choose…</button>
+        <button class="btn small ghost hidden" id="bgClear">Remove</button>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+      </div>
+      <div class="hint">Or drop an image onto the frame.</div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Text</h2>
+      <div class="row">
+        <div class="label">Content</div>
+        <textarea class="field" id="textInput" rows="3" spellcheck="false"></textarea>
+      </div>
+      <div class="row">
+        <div class="label">Size <span class="num-wrap"><input class="num" id="sizeNum" type="number" min="16" max="400" step="1">px</span></div>
+        <input type="range" id="sizeRange" min="16" max="400" step="1">
+      </div>
+      <div class="row">
+        <div class="label">Weight</div>
+        <div class="seg-ctrl" id="weightCtrl">
+          <button data-v="400">Regular</button>
+          <button data-v="600">Semibold</button>
+          <button data-v="800">Bold</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Colour</div>
+        <div class="color-row">
+          <label class="swatch"><span class="chip" id="colorChip"></span><input type="color" id="colorPick"></label>
+          <input class="field" id="colorHex" maxlength="7" spellcheck="false">
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Position <button class="btn small ghost" id="centerBtn" style="height:20px">Centre</button></div>
+        <div class="grid2">
+          <div class="prefixed"><span class="pfx">X</span><input class="field" id="posX" type="number" step="1"></div>
+          <div class="prefixed"><span class="pfx">Y</span><input class="field" id="posY" type="number" step="1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Animation</h2>
+      <div class="row">
+        <div class="label">Entrance</div>
+        <div class="seg-ctrl two-rows" id="animCtrl">
+          <button data-v="fade">Fade in</button>
+          <button data-v="slideUp">Slide up</button>
+          <button data-v="side">Slide from side</button>
+          <button data-v="scale">Scale up</button>
+        </div>
+      </div>
+      <div class="row" id="dirRow">
+        <div class="label">Direction</div>
+        <div class="seg-ctrl" id="dirCtrl">
+          <button data-v="left">From left</button>
+          <button data-v="right">From right</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Timing</h2>
+      <div class="row">
+        <div class="label">Duration <span class="num-wrap"><input class="num" id="durNum" type="number" min="0.1" max="4" step="0.05">s</span></div>
+        <input type="range" id="durRange" min="0.1" max="4" step="0.05">
+      </div>
+      <div class="row">
+        <div class="label">Delay <span class="num-wrap"><input class="num" id="delayNum" type="number" min="0" max="4" step="0.05">s</span></div>
+        <input type="range" id="delayRange" min="0" max="4" step="0.05">
+      </div>
+      <div class="row">
+        <div class="label">Easing</div>
+        <div class="seg-ctrl" id="easeCtrl">
+          <button data-v="linear">Linear</button>
+          <button data-v="in">In</button>
+          <button data-v="out">Out</button>
+          <button data-v="inOut">In-out</button>
+          <button data-v="back">Back</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label"><span id="strengthLabel">Strength</span> <span class="num-wrap"><input class="num" id="strNum" type="number" min="1" max="6" step="0.1"></span></div>
+        <input type="range" id="strRange" min="1" max="6" step="0.1">
+      </div>
+      <svg class="curve" id="curve" viewBox="0 0 240 88" preserveAspectRatio="none">
+        <line x1="12" y1="74" x2="228" y2="74" stroke="#3a3a3a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <line x1="12" y1="14" x2="228" y2="14" stroke="#3a3a3a" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+        <path id="curvePath" fill="none" stroke="#e6e6e6" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        <line id="curveHead" y1="4" y2="84" stroke="#0d99ff" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="hint"><kbd>Space</kbd> play · <kbd>L</kbd> loop · arrows nudge text</div>
+    </section>
+  </aside>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'animacje-shorty.text-entrance-designer.v1';
+  const W = 1080, H = 1920;
+  const HOLD = 1.0;          // seconds the final state is held before a loop restarts
+  const SLIDE_UP_DIST = 220; // px in video space
+  const SIDE_DIST = 700;
+  const SCALE_FROM = 0.4;
+
+  const DEFAULTS = {
+    text: 'Your headline\ngoes here',
+    size: 120, weight: 800, color: '#ffffff',
+    x: 540, y: 960,
+    anim: 'slideUp', dir: 'left',
+    duration: 0.8, delay: 0.2,
+    easing: 'out', strength: 3,
+    loop: false,
+    bg: null, bgName: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // ---------- State & storage ----------
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+    } catch (e) { /* storage unavailable or corrupt */ }
+    return Object.assign({}, DEFAULTS);
+  }
+  let state = load();
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const status = $('status');
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        status.textContent = 'Saved in this browser';
+        status.classList.remove('warn');
+      } catch (e) {
+        try {
+          const noBg = Object.assign({}, state, { bg: null, bgName: null });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(noBg));
+          status.textContent = 'Saved without image (too large)';
+        } catch (e2) {
+          status.textContent = 'Could not save';
+        }
+        status.classList.add('warn');
+      }
+    }, 200);
+  }
+  function set(patch) { Object.assign(state, patch); save(); }
+
+  // ---------- Easing ----------
+  function ease(t) {
+    const p = state.strength;
+    switch (state.easing) {
+      case 'in': return Math.pow(t, p);
+      case 'out': return 1 - Math.pow(1 - t, p);
+      case 'inOut': return t < 0.5 ? 0.5 * Math.pow(2 * t, p) : 1 - 0.5 * Math.pow(2 - 2 * t, p);
+      case 'back': {
+        const s = (p - 1) * 0.85; // strength 1 = no overshoot
+        const u = t - 1;
+        return 1 + (s + 1) * u * u * u + s * u * u;
+      }
+      default: return t;
+    }
+  }
+
+  // ---------- Elements ----------
+  const frame = $('frame'), frameWrap = $('frameWrap'), canvas = $('canvas');
+  const textBox = $('textBox'), textInner = $('textInner');
+  let scale = 1;
+
+  function fit() {
+    const r = canvas.getBoundingClientRect();
+    const cs = getComputedStyle(canvas);
+    const aw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    scale = Math.max(0.05, Math.min(aw / W, ah / H));
+    frameWrap.style.width = (W * scale) + 'px';
+    frameWrap.style.height = (H * scale) + 'px';
+    frame.style.transform = `scale(${scale})`;
+    frame.style.setProperty('--px', (1 / scale) + 'px');
+  }
+  new ResizeObserver(fit).observe(canvas);
+
+  // ---------- Rendering ----------
+  function renderText() {
+    textInner.textContent = state.text || ' ';
+    textBox.style.left = state.x + 'px';
+    textBox.style.top = state.y + 'px';
+    textBox.style.fontSize = state.size + 'px';
+    textBox.style.fontWeight = state.weight;
+    textBox.style.color = state.color;
+  }
+
+  function renderBg() {
+    if (state.bg) {
+      frame.style.backgroundImage = `url("${state.bg}")`;
+      frame.classList.add('has-bg');
+    } else {
+      frame.style.backgroundImage = '';
+      frame.classList.remove('has-bg');
+    }
+    $('bgName').textContent = state.bg ? (state.bgName || 'Image') : 'No image';
+    $('bgClear').classList.toggle('hidden', !state.bg);
+  }
+
+  function setSeg(ctrlId, value) {
+    for (const b of $(ctrlId).querySelectorAll('button')) {
+      b.classList.toggle('active', b.dataset.v === String(value));
+    }
+  }
+
+  function renderControls() {
+    $('textInput').value = state.text;
+    $('sizeRange').value = state.size; $('sizeNum').value = state.size;
+    setSeg('weightCtrl', state.weight);
+    $('colorPick').value = state.color; $('colorHex').value = state.color.toUpperCase();
+    $('colorChip').style.background = state.color;
+    $('posX').value = Math.round(state.x); $('posY').value = Math.round(state.y);
+    setSeg('animCtrl', state.anim);
+    setSeg('dirCtrl', state.dir);
+    $('dirRow').classList.toggle('hidden', state.anim !== 'side');
+    $('durRange').value = state.duration; $('durNum').value = state.duration.toFixed(2);
+    $('delayRange').value = state.delay; $('delayNum').value = state.delay.toFixed(2);
+    setSeg('easeCtrl', state.easing);
+    $('strRange').value = state.strength; $('strNum').value = state.strength.toFixed(1);
+    $('strRange').disabled = $('strNum').disabled = state.easing === 'linear';
+    $('strengthLabel').textContent = state.easing === 'back' ? 'Overshoot' : 'Strength';
+    $('loopBtn').classList.toggle('on', state.loop);
+  }
+
+  function renderCurve() {
+    const x0 = 12, x1 = 228, yb = 74, yt = 14;
+    let d = '';
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
+      const x = x0 + (x1 - x0) * t;
+      const y = yb - (yb - yt) * ease(t);
+      d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    $('curvePath').setAttribute('d', d);
+  }
+
+  // ---------- Playback ----------
+  let playing = false;
+  let time = null;   // null = show final state
+  let lastTs = 0;
+
+  const animEnd = () => state.delay + state.duration;
+  const timelineLen = () => animEnd() + HOLD;
+
+  function progressAt(t) {
+    if (t === null) return 1;
+    if (t <= state.delay) return 0;
+    return clamp((t - state.delay) / state.duration, 0, 1);
+  }
+
+  function draw() {
+    const p = progressAt(time);
+    const e = ease(p);
+    const op = clamp(e, 0, 1);
+    let transform = 'none', opacity = 1;
+    switch (state.anim) {
+      case 'fade':
+        opacity = op; break;
+      case 'slideUp':
+        opacity = op; transform = `translateY(${(1 - e) * SLIDE_UP_DIST}px)`; break;
+      case 'side': {
+        const sign = state.dir === 'left' ? -1 : 1;
+        opacity = op; transform = `translateX(${sign * (1 - e) * SIDE_DIST}px)`; break;
+      }
+      case 'scale':
+        opacity = op; transform = `scale(${SCALE_FROM + (1 - SCALE_FROM) * e})`; break;
+    }
+    textInner.style.opacity = opacity;
+    textInner.style.transform = transform;
+
+    // transport
+    const len = timelineLen();
+    const t = time === null ? animEnd() : time;
+    $('timeNow').textContent = t.toFixed(2);
+    $('timeTotal').textContent = animEnd().toFixed(2);
+    $('segDelay').style.left = '0%';
+    $('segDelay').style.width = (state.delay / len * 100) + '%';
+    $('segAnim').style.left = (state.delay / len * 100) + '%';
+    $('segAnim').style.width = (state.duration / len * 100) + '%';
+    $('head').style.left = (clamp(t / len, 0, 1) * 100) + '%';
+
+    // curve playhead
+    const ch = $('curveHead');
+    const cx = 12 + 216 * p;
+    ch.setAttribute('x1', cx); ch.setAttribute('x2', cx);
+    ch.style.display = (time === null) ? 'none' : '';
+
+    frame.classList.toggle('playing', playing);
+    $('playBtn').textContent = playing ? 'Stop' : 'Play';
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    time += dt;
+    if (state.loop) {
+      const cycle = timelineLen();
+      while (time >= cycle) time -= cycle;
+    } else if (time >= animEnd()) {
+      playing = false;
+      time = null;
+      draw();
+      return;
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function play() {
+    time = 0;
+    if (!playing) {
+      playing = true;
+      lastTs = performance.now();
+      requestAnimationFrame(tick);
+    }
+    draw();
+  }
+  function stop() {
+    playing = false;
+    time = null;
+    draw();
+  }
+  function setLoop(on) {
+    set({ loop: on });
+    $('loopBtn').classList.toggle('on', on);
+    if (on && !playing) play();
+    if (!on && playing) stop();
+  }
+
+  $('playBtn').addEventListener('click', () => playing ? stop() : play());
+  $('loopBtn').addEventListener('click', () => setLoop(!state.loop));
+
+  // Scrubbing
+  const track = $('track');
+  function scrubTo(clientX) {
+    const r = track.getBoundingClientRect();
+    const f = clamp((clientX - r.left) / r.width, 0, 1);
+    time = f * timelineLen();
+    draw();
+  }
+  track.addEventListener('pointerdown', (e) => {
+    playing = false;
+    track.setPointerCapture(e.pointerId);
+    scrubTo(e.clientX);
+    const move = (ev) => scrubTo(ev.clientX);
+    const up = () => {
+      track.removeEventListener('pointermove', move);
+      track.removeEventListener('pointerup', up);
+      track.removeEventListener('pointercancel', up);
+    };
+    track.addEventListener('pointermove', move);
+    track.addEventListener('pointerup', up);
+    track.addEventListener('pointercancel', up);
+  });
+
+  // ---------- Dragging the text ----------
+  let selected = false;
+  function select(on) { selected = on; textBox.classList.toggle('selected', on); }
+
+  function snap(v, target, thr) { return Math.abs(v - target) < thr ? [target, true] : [v, false]; }
+
+  textBox.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (playing || time !== null) stop();
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    select(true);
+    textBox.setPointerCapture(e.pointerId);
+    const sx = e.clientX, sy = e.clientY, ox = state.x, oy = state.y;
+    const thr = 6 / scale;
+    const move = (ev) => {
+      let nx = clamp(ox + (ev.clientX - sx) / scale, 0, W);
+      let ny = clamp(oy + (ev.clientY - sy) / scale, 0, H);
+      let sxOn = false, syOn = false;
+      if (!ev.altKey) { [nx, sxOn] = snap(nx, W / 2, thr); [ny, syOn] = snap(ny, H / 2, thr); }
+      $('guideV').classList.toggle('show', sxOn);
+      $('guideH').classList.toggle('show', syOn);
+      state.x = Math.round(nx); state.y = Math.round(ny);
+      renderText();
+      $('posX').value = state.x; $('posY').value = state.y;
+    };
+    const up = () => {
+      $('guideV').classList.remove('show');
+      $('guideH').classList.remove('show');
+      textBox.removeEventListener('pointermove', move);
+      textBox.removeEventListener('pointerup', up);
+      textBox.removeEventListener('pointercancel', up);
+      save();
+    };
+    textBox.addEventListener('pointermove', move);
+    textBox.addEventListener('pointerup', up);
+    textBox.addEventListener('pointercancel', up);
+  });
+  textBox.addEventListener('dblclick', () => { const t = $('textInput'); t.focus(); t.select(); });
+  canvas.addEventListener('pointerdown', () => select(false));
+
+  // ---------- Background image ----------
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      // Downscale so the image covers 1080×1920 without being larger than needed.
+      const f = Math.min(1, Math.max(W / img.naturalWidth, H / img.naturalHeight));
+      const cw = Math.max(1, Math.round(img.naturalWidth * f));
+      const chh = Math.max(1, Math.round(img.naturalHeight * f));
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = chh;
+      c.getContext('2d').drawImage(img, 0, 0, cw, chh);
+      URL.revokeObjectURL(url);
+      set({ bg: c.toDataURL('image/jpeg', 0.86), bgName: file.name });
+      renderBg();
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }
+  $('bgPick').addEventListener('click', () => $('bgFile').click());
+  $('bgFile').addEventListener('change', (e) => { loadImageFile(e.target.files[0]); e.target.value = ''; });
+  $('bgClear').addEventListener('click', () => { set({ bg: null, bgName: null }); renderBg(); });
+
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; frameWrap.classList.add('dragover'); });
+  window.addEventListener('dragleave', (e) => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) frameWrap.classList.remove('dragover'); });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    frameWrap.classList.remove('dragover');
+    const file = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+    if (file) loadImageFile(file);
+  });
+
+  // ---------- Controls ----------
+  $('textInput').addEventListener('input', (e) => { set({ text: e.target.value }); renderText(); });
+
+  function bindPair(rangeId, numId, key, min, max, digits, after) {
+    const r = $(rangeId), n = $(numId);
+    r.addEventListener('input', () => {
+      const v = parseFloat(r.value);
+      n.value = digits ? v.toFixed(digits) : v;
+      set({ [key]: v }); after && after();
+    });
+    n.addEventListener('change', () => {
+      let v = parseFloat(n.value);
+      if (isNaN(v)) v = state[key];
+      v = clamp(v, min, max);
+      n.value = digits ? v.toFixed(digits) : v;
+      r.value = v;
+      set({ [key]: v }); after && after();
+    });
+  }
+  bindPair('sizeRange', 'sizeNum', 'size', 16, 400, 0, renderText);
+  bindPair('durRange', 'durNum', 'duration', 0.1, 4, 2, draw);
+  bindPair('delayRange', 'delayNum', 'delay', 0, 4, 2, draw);
+  bindPair('strRange', 'strNum', 'strength', 1, 6, 1, () => { renderCurve(); draw(); });
+
+  function bindSeg(ctrlId, key, parse, after) {
+    $(ctrlId).addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      set({ [key]: parse(b.dataset.v) });
+      setSeg(ctrlId, b.dataset.v);
+      after && after();
+    });
+  }
+  bindSeg('weightCtrl', 'weight', Number, renderText);
+  bindSeg('animCtrl', 'anim', String, () => { renderControls(); if (!state.loop) play(); else draw(); });
+  bindSeg('dirCtrl', 'dir', String, () => { if (!state.loop) play(); else draw(); });
+  bindSeg('easeCtrl', 'easing', String, () => { renderControls(); renderCurve(); draw(); });
+
+  function applyColor(hex) {
+    set({ color: hex });
+    $('colorChip').style.background = hex;
+    renderText();
+  }
+  $('colorPick').addEventListener('input', (e) => { $('colorHex').value = e.target.value.toUpperCase(); applyColor(e.target.value); });
+  $('colorHex').addEventListener('change', (e) => {
+    let v = e.target.value.trim();
+    if (!v.startsWith('#')) v = '#' + v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(c => c + c).join('');
+    if (/^#[0-9a-f]{6}$/i.test(v)) { v = v.toLowerCase(); $('colorPick').value = v; applyColor(v); }
+    e.target.value = state.color.toUpperCase();
+  });
+
+  function bindPos(id, key, max) {
+    $(id).addEventListener('change', (e) => {
+      let v = parseFloat(e.target.value);
+      if (isNaN(v)) v = state[key];
+      v = Math.round(clamp(v, 0, max));
+      e.target.value = v;
+      set({ [key]: v }); renderText();
+    });
+  }
+  bindPos('posX', 'x', W);
+  bindPos('posY', 'y', H);
+  $('centerBtn').addEventListener('click', () => {
+    set({ x: W / 2, y: H / 2 });
+    $('posX').value = state.x; $('posY').value = state.y;
+    renderText();
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset all settings? The background image will be removed too.')) return;
+    stop();
+    state = Object.assign({}, DEFAULTS);
+    save();
+    renderAll();
+  });
+
+  // ---------- Keyboard ----------
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'textarea' || (tag === 'input' && e.target.type !== 'range')) return;
+    if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); }
+    else if (e.key === 'l' || e.key === 'L') { setLoop(!state.loop); }
+    else if (e.key === 'Escape') { select(false); }
+    else if (selected && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+      const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+      set({ x: clamp(state.x + dx, 0, W), y: clamp(state.y + dy, 0, H) });
+      $('posX').value = state.x; $('posY').value = state.y;
+      renderText();
+    }
+  });
+
+  // ---------- Init ----------
+  function renderAll() {
+    renderControls();
+    renderText();
+    renderBg();
+    renderCurve();
+    draw();
+  }
+  fit();
+  renderAll();
+  if (state.loop) play();
+})();
+</script>
+</body>
+</html>

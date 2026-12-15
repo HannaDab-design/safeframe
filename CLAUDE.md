@@ -1,0 +1,86 @@
+# Project rules
+
+## Versioning of index.html
+
+- Never overwrite a previous version.
+- Before any change to `index.html`, save the current `index.html` as a new file `index_vN.html`, where N is the next free number (check which `index_vN.html` files exist).
+- Then make the changes in `index.html`, so `index.html` is always the newest version.
+- Never edit or delete the `index_vN.html` files.
+
+## Design (SafeFrame design system v2)
+
+The app is called **SafeFrame** (top bar and browser tab title). Every change must keep this look. The source of truth is the Figma file "Kurs – SafeFrame", page `Design system v2 (06.12)`: screens 01–06 in dark and light, components in `Components – dark`, variables in the collection `SafeFrame v2`. The colours are defined once as CSS variables in `index.html` (dark values in `:root`, light values in `[data-theme="light"]`); use the variables, don't add new colours. Never use CKEditor colours or materials.
+
+### Colours
+
+| Use | Dark | Light | Variable |
+| --- | --- | --- | --- |
+| App background | `#0B0B0B` | `#FFFFFF` | `--bg-app` |
+| Solid panels | `#1A1A1A` | `#F5F5F5` | `--bg-panel` |
+| Cards (glass in dark) | white 6% | `#F5F5F5` | `--bg-glass` |
+| Rows in cards | white 7% | `#FFFFFF` | `--bg-row` |
+| Inputs, inactive pills, tab track | `#262626` | `#EBEBEB` | `--bg-field` |
+| Dividers | `#2E2E2E` | `#EBEBEB` | `--line` |
+| Outlines, frame edge | `#3A3A3A` | `#DCDCDC` | `--line-strong` |
+| Card outline | white 14% | none | `--line-glass` |
+| Main text | `#FFFFFF` | `#0B0B0B` | `--text` |
+| Secondary text (labels, hints) | `#9A9A9A` | `#6E6E6E` | `--text-dim` |
+| Small blue text (eyebrows, links) | `#7C8CFF` | `#3042EE` | `--text-accent` |
+| Problem text | `#FF3B4A` | `#D7192C` | `--text-warn` |
+| Action blue | `#3042EE` | `#3042EE` | `--accent` |
+| Text on blue | `#FFFFFF` | `#FFFFFF` | `--accent-ink` |
+| Problems (dots, frame outlines, labels) | `#FF3B4A` | `#FF3B4A` | `--warn` |
+| Text on red | `#000000` | `#000000` | `--warn-ink` |
+| Secondary button | `#D9D9D9` | `#FFFFFF` | `--light` |
+| Text on secondary button | `#000000` | `#0B0B0B` | `--light-ink` |
+| Info dot | `#9A9A9A` | `#8A8A8A` | `--info` |
+| Brand violet (mark only) | `#8A3BE0` | `#8A3BE0` | `--brand-violet` |
+
+### Colour rules
+
+- **Blue = action.** Blue is used only for: the main button (Play, Choose video, Run check), the active tab and active toggle, slider fills, the playhead and progress bar, focus rings, the selected row outline, the selection outline on the frame, and the OK dot (Pass). Text on blue is white.
+- **Red = problems only.** Red dots, red outlines of problem areas on the frame, red labels on the frame (black text), red issue dots on the timeline. Never on buttons or controls.
+- **Grey = information.** Info rows (for example "Length 0:24") and neutral marks use the grey dot.
+- **Violet only in the brand mark** (and brand surfaces outside the app: landing, video boards). In the app the mark is blue.
+- No other accent colours. No gradients in the app (except the hard-edged slider fill). No glows, no grid backgrounds, no emojis, no decorations.
+- The video frame shows the video as it is: it never changes with the theme (dark video stays dark in light mode). The empty upload frame is interface, so it follows the theme.
+
+### Effects (the only exceptions)
+
+- Glass cards in dark mode: `background: rgba(255,255,255,.06)`, `border: 1px solid rgba(255,255,255,.14)`, `backdrop-filter: blur(40px)`. In light mode cards are flat `#F5F5F5` with no outline.
+- Shadow only on the selected element (selected issue row, active tab, active safe-zone row): `box-shadow: 0 6px 18px -2px rgba(23,31,89,.16), 0 1px 3px rgba(0,0,0,.06)`.
+
+### Theme
+
+- Dark and light mode. A theme toggle (sun / moon pill) sits at the end of the top bar. The active mode is a blue circle with a white icon.
+- On first visit the app follows the system setting; the choice is remembered in the browser (localStorage).
+
+### Top bar
+
+- Left: blue pixel mark + "SafeFrame" + `1080 × 1920 · 9:16` in mono, secondary colour.
+- Right: status, save note, New check (outline pill), theme toggle.
+- Status is calm: regular weight, secondary colour, 8px dot before it. Problem: red dot + "Covered: YouTube, TikTok, Reels". OK: blue dot + "Safe zones clear: YouTube, TikTok, Reels". Empty state: only "Your files stay in this browser".
+
+### Shapes and layout
+
+- Desktop (1280 wide): stage card (frame + timeline) 896 wide, panel 348 wide, 12px between cards. Cards: 20px corner radius, 16px padding.
+- Panel from top: Play / Loop card, tabs Report / Checklist / Rules, then the tab content. The heart of the app is the verdict card (Pass / Needs fixes) with the issues list; each issue shows the exact second and clicking it jumps the video there.
+- Editing (Background, Text, Subtitles, Animation, Timing, safe-zone rows) stays, as collapsed cards under the tab content, built from the existing components (Input, Slider, Safe zone row).
+- All buttons, tabs and toggle groups are pills (`border-radius: 999px`).
+  - Primary: blue background, white text.
+  - Secondary: `--light` background with dark text.
+  - Outline: thin `--line-strong` outline, text colour. On white or light backgrounds (light mode rows, the empty upload frame) a secondary button is always Outline, because the white one disappears.
+  - Tabs: `--bg-field` pill track; the active tab is a blue pill with white text.
+- Rows (issues, rules, checklist, safe zones): `--bg-row`, 12px radius. Inputs: `--bg-field`, 10px radius, blue border on focus. Colour swatches are circles. Thin 1px `--line` dividers inside cards.
+- The 9:16 frame is always the most important thing on the screen: centred in the stage card, with nothing overlapping it except the on-frame editing aids and problem labels.
+- Phone (below about 900px): top bar with the mark, theme toggle and New check; the stage on top at full width; tabs and the report under it. Note under the report: "Editing text and animation works best on a computer."
+
+### Type
+
+- Interface and headings: **Space Grotesk**. All numbers (times, px, limits, counters), group titles and labels on the frame: **JetBrains Mono**.
+- Both fonts are included as woff2 files in the `fonts/` folder next to `index.html` (OFL licence), so the app works offline. No font downloads from the internet.
+- Sizes (from Figma text styles): Heading/L 28 (verdict), Heading/M 20, Section heading 15 bold, Body 13 medium, Label 12 secondary colour, Button 14 bold, Group title mono 11 uppercase +6% letter spacing secondary colour, Number mono 13, Small mono 11.
+
+### Words
+
+- The verdict is "Pass" or "Needs fixes". Say "post", not "ship". Problems are "issues".
