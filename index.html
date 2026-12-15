@@ -1356,6 +1356,7 @@
     loop: false, loopRange: 'intro',
     // background
     bg: null, bgName: null, bgType: null, muted: true,
+    bgSize: null,          // [width, height] of the user's own image, for the 9:16 check
     // subtitles
     subs: null,                 // { name, cues: [{ start, end, text }] }
     subFont: 'system', subWeight: 600, subSize: 52, subColor: '#ffffff',
@@ -1407,7 +1408,7 @@
       ['One calm camera move, 0.9–1 s', 'Manual']
     ]},
     { id: 'file', name: 'File', rules: [
-      ['Vertical video 9:16, 1080 × 1920 or larger', 'Auto'],
+      ['Vertical video or image 9:16, 1080 × 1920 or larger', 'Auto'],
       ['No subtitle after the video ends', 'Auto'],
       ['Blocks with a broken time are listed, not hidden', 'Auto']
     ]},
@@ -2012,7 +2013,7 @@
       URL.revokeObjectURL(url);
       detachVideo();
       idbDel('bgVideo');
-      set({ bgType: 'image', bg: c.toDataURL('image/jpeg', 0.86), bgName: file.name });
+      set({ bgType: 'image', bg: c.toDataURL('image/jpeg', 0.86), bgName: file.name, bgSize: [img.naturalWidth, img.naturalHeight] });
       renderBg();
       draw();
     };
@@ -2780,18 +2781,22 @@
         detail: (order.length === n ? (n === 1 ? 'Its end time is before its start time' : 'Their end times are before their start times')
           : 'The time line could not be read') + (at.length ? ` · at ${at.join(', ')}` : '') });
     }
-    // File: size and shape of the video, and subtitles that start after it ends.
+    // File: size and shape of the video or image, and subtitles that start after the video ends.
+    // The sample image has no size on purpose: it stands in for a 1080 × 1920 Short.
     const vidLen = videoDur();
-    if (hasVideo() && video.videoWidth && video.videoHeight) {
-      const vw = video.videoWidth, vh = video.videoHeight, ratio = vw / vh;
+    const isImg = state.bgType === 'image';
+    const dims = hasVideo() && video.videoWidth && video.videoHeight ? [video.videoWidth, video.videoHeight]
+      : isImg && Array.isArray(state.bgSize) ? state.bgSize : null;
+    if (dims) {
+      const [vw, vh] = dims, ratio = vw / vh, Kind = isImg ? 'Image' : 'Video';
       const size = `${vw} × ${vh}`;
       if (Math.abs(ratio - 9 / 16) > 0.01) add({ key: 'file-ratio', group: 'File', el: null, times: [],
-        title: vw > vh ? 'Video is horizontal' : 'Video is not 9:16', detail: `${size}, needs 1080 × 1920 (9:16)`, label: '' });
+        title: vw > vh ? `${Kind} is horizontal` : `${Kind} is not 9:16`, detail: `${size}, needs 1080 × 1920 (9:16)`, label: '' });
       else if (vw < 1080) add({ key: 'file-size', group: 'File', el: null, times: [],
-        // Platforms scale small videos up and compress them again, so they look soft after posting.
-        title: 'Video resolution too low',
+        // Platforms scale small files up and compress them again, so they look soft after posting.
+        title: `${Kind} resolution too low`,
         detail: `${size}. Platforms scale it up to 1080 × 1920 and compress it, so it may look soft. Export at 1080 × 1920.`, label: '' });
-      else passed.push({ group: 'File', title: 'Video format', detail: `${size} · 9:16` });
+      else passed.push({ group: 'File', title: `${Kind} format`, detail: `${size} · 9:16` });
     }
     if (hasSubs && vidLen) {
       const late = cues.filter(c => c.cue.start >= vidLen - 0.05);
@@ -2845,9 +2850,10 @@
     $('verdictDot').className = 'dot ' + (pass ? 'ok' : 'bad');
     $('verdictText').textContent = pass ? 'Pass' : 'Needs fixes';
     const rulesTxt = `${passed.length} ${passed.length === 1 ? 'rule' : 'rules'} passed`;
+    const lenTxt = `${state.bgType === 'image' ? 'image' : 'video'} ${fmtTime(len)}`;
     $('verdictSub').textContent = pass
-      ? `Ready to post · ${rulesTxt} · video ${fmtTime(len)}`
-      : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt} · video ${fmtTime(len)}`;
+      ? `Ready to post · ${rulesTxt} · ${lenTxt}`
+      : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt} · ${lenTxt}`;
     $('verdictMainBtn').textContent = pass ? 'Open checklist' : isSample() ? 'Load fixed version' : 'Check again';
 
     const list = $('issueList');
@@ -3181,7 +3187,7 @@ Try it this Sunday
     selIssue = null;
     // Three planted issues: headline under the top bar, an 11-word block, a 4-line block.
     set({
-      bg: 'sample/mountain.jpg', bgType: 'image', bgName: 'Sample Short (mountain.jpg)',
+      bg: 'sample/mountain.jpg', bgType: 'image', bgName: 'Sample Short (mountain.jpg)', bgSize: null,
       subs: { name: 'sample-short.srt', cues: parseSubs(SAMPLE_SRT) },
       headOn: true, text: 'How I plan my week\nin 5 minutes', highlights: [],
       font: 'grotesk', weight: 800, size: 88, color: '#ffffff', lineHeight: 114, letterSpacing: -1,
@@ -3254,7 +3260,7 @@ Try it this Sunday
     const r = report, pass = !r.issues.length;
     const lines = [
       'SafeFrame report',
-      `File: ${state.bgName || 'video'} · ${fmtTime(r.len)}` + (state.subs ? ` · subtitles: ${state.subs.name}` : ''),
+      `File: ${state.bgName || state.bgType || 'video'} · ${fmtTime(r.len)}` + (state.subs ? ` · subtitles: ${state.subs.name}` : ''),
       `Checked: ${new Date().toLocaleString('en-GB')}`,
       '',
       `Result: ${pass ? 'Pass' : 'Needs fixes'} (${r.issues.length} issues, ${r.passed.length} rules passed)`,
