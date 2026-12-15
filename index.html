@@ -629,18 +629,19 @@
     --w-frame: rgba(21, 18, 54, 0.85); --w-safe: rgba(255, 255, 255, 0.3);
   }
   body.show-welcome { overflow: hidden; }
-  body.show-welcome .welcome { display: flex; }
-  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 24px; flex: none;
+  body.show-welcome .welcome { display: flex; justify-content: safe center; }
+  /* Same side padding as .w-body, so the logo lines up with the text and the toggle with the card. */
+  .w-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 60px 0 72px; flex: none;
     width: 100%; max-width: 1440px; margin: 0 auto; }
   .w-top .mark { width: 15px; height: 24px; }
   .w-top .mark .cn, .w-top .mark .ph { fill: var(--brand-violet); }
   .w-top .title { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
   .w-top .std { margin-left: auto; margin-right: 16px; font: 500 12px var(--mono); letter-spacing: 0.06em; color: var(--text-dim); }
   .w-body {
-    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px;
     padding: 12px 60px 32px 72px; min-height: 0;
-    /* Max 1440 wide and 760 high, centred on big screens. */
-    width: 100%; max-width: 1440px; max-height: 760px; margin: auto;
+    /* Max 1440 wide and 744 high; the top bar and this block are centred together. */
+    flex: 0 1 744px; width: 100%; max-width: 1440px; margin: 0 auto;
   }
   .w-left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
   .w-hero { margin: auto 0; padding-top: 24px; }
@@ -694,16 +695,18 @@
   /* Medium windows: narrower card and headline. */
   @media (max-width: 1200px) {
     .w-body { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 12px 32px 24px 40px; }
+    .w-top { padding: 0 32px 0 40px; }
     .w-hero h1 { font-size: 56px; }
   }
   /* Below 1024 the two columns do not fit: one column without the drop card, as on a phone. */
   @media (max-width: 1023px) {
-    .w-body { display: flex; align-items: center; padding: 32px 40px 40px; }
+    body.show-welcome .welcome { justify-content: flex-start; }
+    .w-body { display: flex; align-items: center; padding: 32px 40px 40px; flex: 1 0 auto; }
     .w-card { display: none; }
     .w-left { max-width: 640px; }
   }
   @media (max-width: 900px) {
-    .w-top { height: 64px; padding: 0 16px; gap: 8px; }
+    .w-top { height: 64px; padding: 0 20px; gap: 8px; }
     .w-top .std { display: none; }
     .w-top .theme-toggle { margin-left: auto; }
     .w-body { display: block; padding: 24px 20px 32px; }
