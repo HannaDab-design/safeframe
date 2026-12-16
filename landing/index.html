@@ -94,6 +94,8 @@
     background: transparent; color: var(--text); font: 600 15px var(--font); text-decoration: none; white-space: nowrap;
   }
   :root[data-theme="light"] .btn { background: #FFFFFF; }
+  /* Hover changes fade in and out softly. */
+  .btn { transition: border-color .3s ease, background-color .3s ease, color .3s ease, filter .3s ease; }
   .btn:hover { border-color: var(--text-dim); }
   .btn.primary, :root[data-theme="light"] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.primary:hover { filter: brightness(1.12); }
@@ -101,8 +103,11 @@
   .btn.ink:hover { filter: brightness(1.3); }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn.small { padding: 8px 16px; font-size: 14px; }
-  .link { font-size: 15px; font-weight: 500; text-decoration: none; color: var(--text-dim); }
+  .link { font-size: 15px; font-weight: 500; text-decoration: none; color: var(--text-dim); transition: color .3s ease; }
   .link:hover { color: var(--text); }
+  /* The arrow moves forward a little on hover. */
+  .link .arr { display: inline-block; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+  .link:hover .arr, .link:focus-visible .arr { transform: translateX(4px); }
   .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--info); }
@@ -124,14 +129,23 @@
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 
   .shot { position: relative; overflow: hidden; margin-top: 64px; padding: 64px 64px 72px; border-radius: var(--radius-card); background: var(--navy); }
-  .shot .bg { position: absolute; inset: -60px; background: url("img/mood-car.jpg") center / cover; filter: blur(28px) saturate(1.15); opacity: 0.9; }
+  /* One background for all demo stages: the blurred blue and pink photo. It drifts and turns a little.
+     The 140px overflow hides the edges. Off with reduced motion. */
+  .shot .bg, .zstage .bg { position: absolute; inset: -140px; background: url("img/mood-books.jpg") center / cover; filter: blur(22px) saturate(1.1);
+    animation: drift 12s ease-in-out infinite alternate; will-change: transform; }
+  .zstage .bg { animation-delay: -5s; }
+  @keyframes drift {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1.05); }
+    33%  { transform: translate(-110px, 60px) rotate(-7deg) scale(1.18); }
+    66%  { transform: translate(100px, -70px) rotate(6deg) scale(1.1); }
+    100% { transform: translate(50px, 90px) rotate(-4deg) scale(1.22); }
+  }
   .shot img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: var(--shadow-demo); }
   .shot .light { display: none; }
   :root[data-theme="light"] .shot .light { display: block; }
   :root[data-theme="light"] .shot .dark { display: none; }
   /* Light: the same photo, but lighter, so the demo does not sit in a dark block. */
   :root[data-theme="light"] .shot { background: #FFFFFF; }
-  :root[data-theme="light"] .shot .bg { opacity: 0.55; filter: blur(36px) saturate(1.2); }
   :root[data-theme="light"] .shot img { border-color: rgba(20, 18, 41, 0.08); box-shadow: 0 48px 96px -24px rgba(23, 31, 89, 0.45), 0 16px 32px -12px rgba(23, 31, 89, 0.25); }
 
   /* Sections */
@@ -152,8 +166,9 @@
   .cap b { color: var(--text); font-weight: 500; }
   .cap .mono { font-size: 15px; color: var(--text); }
 
-  /* Each card shows the issue first. While the cards are on screen it loops:
-     issue 0–40 %, fixed 47–85 %. */
+  /* Each card shows the issue first.
+     With a mouse: hover one card and only its graphic animates to the fix; move away and it goes back. The card itself does not change: it is not a link.
+     On touch screens: the cards loop by themselves while they are on screen (issue 0–40 %, fixed 47–85 %). */
   @keyframes early { 0%, 40% { opacity: 1; } 47%, 85% { opacity: 0; } 92%, 100% { opacity: 1; } }
   @keyframes late  { 0%, 40% { opacity: 0; } 47%, 85% { opacity: 1; } 92%, 100% { opacity: 0; } }
   .late { opacity: 0; }
@@ -162,6 +177,15 @@
   .play .late  { animation: late 6s ease-in-out infinite; }
   .play .mini .bar { animation: barMove 6s ease-in-out infinite; }
   .play .tl .end { animation: endGrow 6s ease-in-out infinite; }
+  /* Hover: the issue fades out fast, the move runs, then the fix fades in, so the two states do not overlap. */
+  .early { transition: opacity .15s ease; }
+  .late { transition: opacity .25s ease; }
+  .mini .bar { transition: top .6s cubic-bezier(.65, 0, .35, 1); }
+  .tl .end { transition: width .6s cubic-bezier(.65, 0, .35, 1), background-color .6s ease; }
+  .on .early { opacity: 0; }
+  .on .late { opacity: 1; transition-delay: .45s; }
+  .on .mini .bar { top: 22%; }
+  .on .tl .end { width: 32%; background: var(--accent); }
   .stack { display: grid; }
   .stack > * { grid-area: 1 / 1; justify-self: center; }
 
@@ -183,10 +207,25 @@
   @keyframes barMove { 0%, 30% { top: 82%; } 45%, 85% { top: 22%; } 100% { top: 82%; } }
 
   /* Card B: subtitles. A long block, then a short one. */
-  .subs { width: 80%; }
-  .subs > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .subs .box { padding: 10px 14px; border-radius: 8px; background: #0B0B0B; color: #FFFFFF; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; }
-  .subs .early .box { box-shadow: 0 0 0 2px var(--warn); }
+  /* One box that shrinks: the long text fades out, the box gets smaller, then the short text fades in.
+     The script measures both sizes into --w1/--h1 (long) and --w2/--h2 (short). */
+  .subs { --w1: 100%; --h1: 64px; --w2: 70%; --h2: 40px;
+    width: 80%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .subs .box, .subs .measure { padding: 10px 14px; border-radius: 8px; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; }
+  .subs .box { position: relative; overflow: hidden; width: var(--w1); height: var(--h1);
+    background: #0B0B0B; color: #FFFFFF; box-shadow: 0 0 0 2px var(--warn);
+    transition: width .6s cubic-bezier(.65, 0, .35, 1), height .6s cubic-bezier(.65, 0, .35, 1), box-shadow .6s ease; }
+  .subs .t { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .subs .t.early { width: calc(var(--w1) - 28px); }
+  .subs .t.late { white-space: nowrap; }
+  .subs .measure { position: absolute; visibility: hidden; display: inline-block; }
+  .on .subs .box { width: var(--w2); height: var(--h2); box-shadow: 0 0 0 2px transparent; }
+  .play .subs .box { animation: subsBox 6s ease-in-out infinite; }
+  @keyframes subsBox {
+    0%, 30% { width: var(--w1); height: var(--h1); box-shadow: 0 0 0 2px var(--warn); }
+    45%, 85% { width: var(--w2); height: var(--h2); box-shadow: 0 0 0 2px transparent; }
+    100% { width: var(--w1); height: var(--h1); box-shadow: 0 0 0 2px var(--warn); }
+  }
 
   /* Card C: end card. 0.8 s (too short), then 1.8 s. */
   .tl { width: 80%; display: flex; flex-direction: column; align-items: center; }
@@ -202,7 +241,6 @@
   /* 3. App safe zones */
   .zones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
   .zstage { position: relative; overflow: hidden; display: grid; place-items: center; padding: 56px 24px; border-radius: var(--radius-card); background: var(--navy); }
-  .zstage .bg { position: absolute; inset: -60px; background: url("img/mood-books.jpg") center / cover; filter: blur(22px) saturate(1.1); }
   .zwrap { position: relative; z-index: 1; padding: 0 176px 0 0; }
   .zframe {
     position: relative; width: 252px; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 6px;
@@ -244,19 +282,28 @@
   .say .big { margin: 0; max-width: 820px; font-size: 72px; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
   .say .sub { margin: 32px 0 0; max-width: 680px; font-size: 19px; line-height: 1.55; color: var(--text-dim); }
 
-  /* Last call: a coral surface with the TV photo */
+  /* Last call: a light panel with one soft pink glow at the top, everything centred (Figma 172:2268). */
   .cta {
-    position: relative; overflow: hidden;
-    margin-top: 120px; padding: 56px 48px; border-radius: var(--radius-card); background: var(--warn); color: var(--warn-ink);
+    position: relative; overflow: hidden; text-align: center;
+    margin-top: 120px; padding: 72px 24px; border-radius: var(--radius-card);
+    background: var(--bg-panel); border: 1px solid var(--line-glass);
   }
-  .cta > div { position: relative; z-index: 1; max-width: 560px; }
-  .cta .k { margin: 0 0 16px; font: 500 12px var(--mono); letter-spacing: 0.06em; }
-  .cta h2 { font-size: 44px; }
-  .cta p { margin: 8px 0 28px; font-size: 18px; }
-  .cta img {
-    position: absolute; top: 0; right: 0; bottom: 0; width: 55%; height: 100%; object-fit: cover; object-position: 60% 50%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%);
+  .cta::before { content: ""; position: absolute; left: 50%; top: -458px; width: 849px; height: 849px; margin-left: -348px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(254, 190, 212, 0.22), rgba(242, 196, 225, 0.16) 30%, rgba(216, 210, 255, 0.1) 60%, transparent); }
+  :root[data-theme="light"] .cta::before {
+    background: radial-gradient(closest-side, rgba(254, 190, 212, 0.45), rgba(242, 196, 225, 0.3) 30%, rgba(216, 210, 255, 0.18) 60%, transparent); }
+  /* The glow drifts slowly, like the demo backgrounds. Off with reduced motion. */
+  .cta::before { animation: ctaGlow 12s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes ctaGlow {
+    0%   { transform: translate(0, 0) scale(1); }
+    33%  { transform: translate(-260px, 40px) scale(1.15); }
+    66%  { transform: translate(220px, 20px) scale(0.9); }
+    100% { transform: translate(60px, 70px) scale(1.1); }
   }
+  .cta > * { position: relative; z-index: 1; }
+  .cta h2 { font-size: 44px; letter-spacing: -0.04em; }
+  .cta p { margin: 12px 0 28px; font-size: 18px; color: var(--text-dim); }
+  .cta .actions { justify-content: center; gap: 12px; }
 
   footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 40px 0; font-size: 14px; color: var(--text-dim); }
   footer .logo b { font-size: 16px; color: var(--text); }
@@ -298,8 +345,8 @@
   @media (max-width: 640px) {
     .wrap { padding: 0 20px; }
     .top { height: 60px; }
-    .top .std, .top .open { display: none; }
-    .top .theme-toggle { margin-left: auto; }
+    .top .std { display: none; }
+    .top .open { margin-left: auto; }
     .hero { padding-top: 40px; }
     h1 { font-size: 40px; }
     .lead { font-size: 17px; margin: 16px 0 24px; }
@@ -332,11 +379,9 @@
     .note::before { width: 20px; margin-left: -32px; }
     .switch { display: flex; }
     .switch button { flex: 1; padding: 8px 6px; font-size: 13px; }
-    .cta { margin-top: 80px; padding: 28px 20px 160px; }
+    .cta { margin-top: 80px; padding: 48px 20px; }
     .cta h2 { font-size: 32px; }
-    .cta .btn { width: 100%; }
-    .cta img { top: auto; width: 100%; height: 180px;
-      -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
+    .cta p { font-size: 16px; }
     footer { flex-direction: column; align-items: flex-start; gap: 8px; }
     footer .grow { display: none; }
   }
@@ -363,14 +408,6 @@
       </a>
       <span class="std">1080 × 1920 · 9:16</span>
       <a class="btn small open" href="https://safeframe-vert.vercel.app">Open the app</a>
-      <div class="theme-toggle" role="group" aria-label="Colour mode">
-        <button type="button" data-theme="light" aria-label="Light mode" title="Light mode">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>
-        </button>
-        <button type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
-        </button>
-      </div>
     </header>
 
     <main>
@@ -380,7 +417,7 @@
         <p class="lead">SafeFrame shows each issue at the exact second. Fix it, check again and post with a Pass.</p>
         <div class="actions">
           <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
-          <a class="link" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short →</a>
+          <a class="link" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short <span class="arr" aria-hidden="true">→</span></a>
         </div>
         <div class="shot">
           <div class="bg" aria-hidden="true"></div>
@@ -415,9 +452,9 @@
           </div>
           <div>
             <div class="viz" aria-hidden="true">
-              <div class="subs stack">
-                <div class="early"><div class="box">Every Sunday I plan my week and I write it all down in one list</div><span class="pill bad">14 WORDS · LIMIT 8</span></div>
-                <div class="late"><div class="box">Every Sunday I plan my week</div><span class="pill ok">6 WORDS · PASS</span></div>
+              <div class="subs">
+                <div class="box"><span class="t early">Every Sunday I plan my week and I write it all down in one list</span><span class="t late">Every Sunday I plan my week</span></div>
+                <div class="stack"><span class="pill bad early">14 WORDS · LIMIT 8</span><span class="pill ok late">6 WORDS · PASS</span></div>
               </div>
             </div>
             <p class="cap"><b>Subtitles.</b> Each block has <span class="mono">3–8</span> words and not more than <span class="mono">3</span> lines.</p>
@@ -479,13 +516,12 @@
       </section>
 
       <div class="cta">
-        <div>
-          <p class="k">NO UPLOAD · NO ACCOUNT · FREE</p>
-          <h2>Your files stay in this browser.</h2>
-          <p>Check your next Short before you post it.</p>
-          <a class="btn ink" href="https://safeframe-vert.vercel.app">Start a check</a>
+        <h2>Check your next <span class="grad">Short</span>.</h2>
+        <p>Add a video and get Pass or a list of issues.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://safeframe-vert.vercel.app">Start a check</a>
+          <a class="btn" href="https://safeframe-vert.vercel.app" title="Opens the app. Click “Try a sample Short” there.">Try a sample Short</a>
         </div>
-        <img src="img/mood-tv.jpg" width="300" height="300" alt="">
       </div>
     </main>
 
@@ -498,6 +534,14 @@
       <span class="grow"></span>
       <a href="https://safeframe-vert.vercel.app">Open the app</a>
       <span>Made in the Product Lab AI course · 2026</span>
+      <div class="theme-toggle" role="group" aria-label="Colour mode">
+        <button type="button" data-theme="light" aria-label="Light mode" title="Light mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>
+        </button>
+        <button type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+        </button>
+      </div>
     </footer>
   </div>
 
@@ -581,12 +625,45 @@
     });
   })();
 
-  // Check cards: they play by themselves while the cards are on screen. No pointer needed.
+  // Subtitles card: measure the long and the short box, so the box can shrink smoothly between them.
+  (function () {
+    var subs = document.querySelector('.subs');
+    if (!subs) return;
+    var size = function (text, max) {
+      var m = document.createElement('span');
+      m.className = 'measure'; m.textContent = text; m.style.maxWidth = max + 'px';
+      subs.appendChild(m);
+      var r = { w: m.offsetWidth, h: m.offsetHeight };
+      subs.removeChild(m);
+      return r;
+    };
+    var measure = function () {
+      var max = subs.clientWidth;
+      var long = size(subs.querySelector('.t.early').textContent, max);
+      var short = size(subs.querySelector('.t.late').textContent, max);
+      subs.style.setProperty('--w1', long.w + 'px'); subs.style.setProperty('--h1', long.h + 'px');
+      subs.style.setProperty('--w2', short.w + 'px'); subs.style.setProperty('--h2', short.h + 'px');
+    };
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('resize', measure);
+  })();
+
+  // Check cards. With a mouse: each card shows the fix while the pointer is on it.
+  // On touch screens (no hover): they play by themselves while the cards are on screen.
   (function () {
     var box = document.querySelector('.cards');
     var cards = document.querySelectorAll('.cards > div');
+    if (!box) return;
+    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      cards.forEach(function (c) {
+        c.addEventListener('mouseenter', function () { c.classList.add('on'); });
+        c.addEventListener('mouseleave', function () { c.classList.remove('on'); });
+      });
+      return;
+    }
     var play = function (on) { cards.forEach(function (c) { c.classList.toggle('play', on); }); };
-    if (!box || !('IntersectionObserver' in window)) { play(true); return; }
+    if (!('IntersectionObserver' in window)) { play(true); return; }
     new IntersectionObserver(function (entries) { play(entries[0].isIntersecting); }, { threshold: 0.3 }).observe(box);
   })();
 </script>
