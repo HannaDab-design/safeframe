@@ -24,12 +24,17 @@ SafeFrame reads text from the subtitle file and from the headline that it draws.
 | --- | --- |
 | File | The video is 9:16 and 1080 px wide or more |
 | File | No subtitle starts after the video ends |
+| File | A block with a broken time is listed in the report, not hidden |
 | Safe zones | Text stays inside the safe frame: 250 px from the top, 340 px from the bottom, 90 px from the sides |
 | Safe zones | The headline does not cover the subtitles |
 | Safe zones | All text is 24 px or larger |
 | Subtitles | Each block has 3 to 8 words |
 | Subtitles | Each block has 3 lines or fewer |
-| End card | The end card with the call to action stays 1.5 s or longer |
+| Subtitles | Only one block is on screen at a time |
+| Subtitles | Each block stays on screen 1 s or longer |
+| End card | The end card with the call to action stays 1.5 s or longer (you mark where it starts) |
+
+SafeFrame checks the subtitles in the style that you set in the app (font, size, position, width). The report shows this style. Use the same style in your editor.
 
 The safe frame is stricter than each platform. Text inside it is clear on YouTube Shorts, TikTok and Reels. You can also show each platform's layout on the frame.
 

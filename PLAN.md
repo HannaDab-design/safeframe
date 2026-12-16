@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v37.html`. Następna wolna: `index_v38.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v41.html`. Następna wolna: `index_v42.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -45,7 +45,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 | File | Film lub obraz 9:16 | „Video / Image is horizontal”, „Video / Image is not 9:16” |
 | File | Film lub obraz co najmniej 1080 px szerokości | „Video / Image resolution too low” |
 | File | Żaden blok nie zaczyna się po końcu filmu | „Subtitle after the video ends” |
-| Safe zones | Nagłówek w ramce 250 / 340 / 90 px | „Headline under top bar”, „Headline below safe frame”, „Headline too close to the edge” |
+| Safe zones | Nagłówek w ramce 250 / 340 / 90 px | „Headline above safe frame”, „Headline below safe frame”, „Headline too close to the edge” |
 | Safe zones | Każdy blok napisów w ramce | „Subtitle outside safe frame” |
 | Safe zones | Nagłówek nie zasłania napisów | „Headline covers subtitles” |
 | Safe zones | Tekst 24 px lub większy (ustawiony rozmiar) | „Headline / Subtitles text too small” |
@@ -61,10 +61,10 @@ Informacje (szare, nie problemy): długość filmu, „Over 3 min: too long for 
 Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline down 45 px in Edit → Text.”, „Split it into two blocks of 3–8 words.”, „Export it again at 1080 × 1920.”. Liczby (px, s) są wyliczone z wyniku.
 
 ### Raport
-- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość („video 0:24” albo „image 0:12”). Obraz nie ma własnej długości: liczy się koniec napisów, a bez napisów długości nie ma (16.12).
+- Werdykt Pass / Needs fixes, liczba problemów i zaliczonych reguł, długość („video 0:24” albo „image 0:12”). Przy Pass: „Ready for the checklist” (nie „Ready to post”, bo Pass to tylko reguły Auto). Pod werdyktem linia „Checked with subtitles in …, 52 px, bottom edge at y 1560, 800 px wide. Use the same in your editor.” (też w pobranym raporcie; bez napisów jej nie ma). Obraz nie ma własnej długości: liczy się koniec napisów, a bez napisów długości nie ma (16.12).
 - Lista problemów w grupach, pod każdym podpowiedź „jak poprawić”. Klik: skok do sekundy, czerwona ramka i etykieta z liczbą na kadrze, zaznaczony wiersz. Na telefonie strona przewija się do kadru.
-- Czerwone kropki problemów na osi czasu.
-- Pasek u góry: „Covered: …” (tylko aplikacje, które zasłaniają tekst), „Outside safe frame” albo „Safe zones clear: YouTube, TikTok, Reels”.
+- Czerwone kropki problemów na osi czasu (podpowiedź z dziesiątą: „Block too long · 0:11.0”).
+- Pasek u góry: „Covered: …” (tylko aplikacje, które zasłaniają tekst), „Outside safe frame” albo „Safe zones clear: YouTube, TikTok, Reels”. Bez napisów i bez nagłówka pasek jest pusty (nic nie zostało zmierzone).
 - Przycisk główny: przy Pass „Open checklist”, w przykładzie „Load fixed version”, w innych przypadkach „Check again” (po kliknięciu na chwilę „Checked”, żeby było widać, że sprawdzenie poszło).
 - Czasy problemów z dziesiątą częścią sekundy: „0:00.9”, nie „0:00”.
 - „Download report”: plik `safeframe-report.txt` z wynikiem, problemami (z linią „Fix: …”), regułami, informacjami i checklistą.
@@ -114,14 +114,16 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 3. ~~Plansza Auto kontra szara informacja~~ – decyzja Hanny: informacja; Rules i Checklist mówią „once you mark it” (`b0c034c`).
 4. ~~Obraz bez sprawdzenia 9:16~~ – poprawione 15.12 (`d8b2394`). Ekran powitalny nadal przyjmuje tylko film.
 5. ~~„Check again” nic nie robi~~ – 16.12: przycisk na chwilę pokazuje „Checked”.
-6. „Headline under top bar”: chodzi o ramkę 250 px, nie o pasek platformy.
+6. ~~„Headline under top bar”~~ – 16.12: „Headline above safe frame” (paski platform kończą się na 120–200 px, chodzi o ramkę 250 px).
 7. Rozmiar „24 px” jest w Rules w grupie Subtitles, a w raporcie w grupie Safe zones.
 8. Manual w Rules i „Check yourself” w Checklist to dwie różne listy („First subtitle starts with the first word” kontra „First word not cut off”).
 9. ~~Czasy ucinane do pełnej sekundy~~ – 16.12: „0:00.9”.
 10. Karta Animation (wejście nagłówka) zostaje z czasów edytora. Audytowi nie pomaga, ale nie przeszkadza, bo jest schowana.
 11. ~~„Block too short” i „Block too short to read” brzmią prawie tak samo~~ – decyzja Hanny 15.12: „Too few words” i „On screen too briefly”.
 
-**Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu).
+**Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu), 16.12 też A (linia „Checked with”, opis eksportu „the settings SafeFrame checked”) i E (podpowiedź przy „No subtitles”). Zostały D i F.
+
+**Analiza przed oddaniem (16.12):** pełna lista w notatkach sesji analizy (`side-session-notes/local_9266b5fd-…/analiza-2026-12-16.md`). Zrobione punkty 3–7: „Ready for the checklist”, „Checked with”, ekran powitalny mówi o pliku napisów („Text burned into the video is not checked.”), pusty pasek bez tekstu, „Headline above safe frame”. Zrobione też drobne 8–15: kropki na osi z dziesiątą („0:00.2”), karta „Check a Short” bez długości obrazu bez napisów (było „0:02” z animacji), „Info only, not an issue”, plansza „Visible 2.1 s, minimum 1.5 s”, pytanie przed zastąpieniem własnego pliku przykładem (ekran powitalny), „What gets checked” z 6 punktami, README z regułami czasu i zdaniem o stylu napisów, Rules: „23 rules from my Short Standard (about 80 rules from 10 published Shorts)”. Zostały 16 (plansza na dole karty Timing), 17 (przykład „image 0:24”) i repo prywatne (prowadzący go nie otworzy).
 
 **Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). WebM bez długości: poprawione 16.12.
 
@@ -138,7 +140,7 @@ Punkty 1–2 zmieniają ten sam plik, więc po kolei, nie równolegle. Przed ka�
 Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, obraz 9:16, uczciwa Checklist, podpowiedź „jak poprawić” przy każdym problemie, nowe nazwy „Too few words” / „On screen too briefly”, „Export for editing”.
 
 1. Drobne zrobione 16.12 (PDF, „Check again”, WebM bez długości, dziesiąte części sekundy). Zostały poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
-2. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
+2. ~~Pełny przebieg~~ – zrobiony 16.12 na żywej stronie po commicie `98d59f3`: przykład → Load fixed version → Pass; `test/elevenlabs.mp4` bez napisów (2 problemy), z `test-napisy.srt` (3) i z `test/reguly-czasu.srt` (3 + 1 pominięty blok), wyniki zgodne z plikami; telefon 375 px ciemny i jasny, bez przewijania w bok; konsola czysta. Drobne do decyzji: kropki na osi czasu pokazują pełne sekundy („0:01”), raport dziesiąte („0:01.2”); bez napisów pasek u góry mówi „Safe zones clear”, choć werdykt to Needs fixes.
 2a. Zrobione 16.12: czytelna etykieta wąskiej strefy, nagłówek i stopka ekranu powitalnego jak na landingu.
 3. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
 
