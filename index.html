@@ -2205,16 +2205,25 @@
   }
   // A new video replaces the old one: start a fresh check. Subtitles added before the first video stay.
   function startFresh() { if (state.bg || state.bgType) { clearCheck(); renderAll(); } }
+  // A new file starts a fresh check. When that removes the user's own work, ask first (as New check does).
+  function okToReplace() {
+    if (!(state.bg || state.bgType) || isSample()) return true;
+    const lost = [state.subs && 'subtitles', state.headOn && 'headline', state.endCardAt != null && 'end card'].filter(Boolean);
+    if (!lost.length) return true;
+    const list = lost.length > 1 ? lost.slice(0, -1).join(', ') + ' and ' + lost[lost.length - 1] : lost[0];
+    return confirm(`Use the new file? A new file starts a new check: your ${list} will be removed.`);
+  }
   function loadBgFile(file) {
     if (!file) return;
     showWelcome(false);
     setStatus(baseStatus());
     if (isVideoFile(file)) canPlay(file).then(ok => {
       if (!ok) { setStatus('This browser cannot play that video. Try MP4 (H.264) or WebM.', true); return; }
+      if (!okToReplace()) return;
       startFresh();
       loadVideoFile(file);
     });
-    else if (isImageFile(file)) loadImageFile(file, startFresh);
+    else if (isImageFile(file)) { if (okToReplace()) loadImageFile(file, startFresh); }
     else setStatus('Use an image, or an MP4, MOV or WebM video', true, true);
   }
   video.addEventListener('loadedmetadata', () => {
@@ -2862,15 +2871,17 @@
   }
   function safeBreach(b) {
     if (!b) return null;
+    // Whole pixels only: less than 1 px past the limit is rounding, not an issue.
+    // The shown edge and the "move N px" advice use the same number, so they agree.
     const out = [
-      { d: SAFE.top - b.y, edge: 'Top', v: b.y, lim: SAFE.top },
-      { d: (b.y + b.h) - SAFE.bottom, edge: 'Bottom', v: b.y + b.h, lim: SAFE.bottom },
-      { d: SAFE.left - b.x, edge: 'Left', v: b.x, lim: SAFE.left },
-      { d: (b.x + b.w) - SAFE.right, edge: 'Right', v: b.x + b.w, lim: SAFE.right }
-    ].filter(e => e.d > 0.5).sort((p, q) => q.d - p.d);
+      { d: SAFE.top - b.y, edge: 'Top', lim: SAFE.top, sign: -1 },
+      { d: (b.y + b.h) - SAFE.bottom, edge: 'Bottom', lim: SAFE.bottom, sign: 1 },
+      { d: SAFE.left - b.x, edge: 'Left', lim: SAFE.left, sign: -1 },
+      { d: (b.x + b.w) - SAFE.right, edge: 'Right', lim: SAFE.right, sign: 1 }
+    ].map(e => Object.assign(e, { d: Math.floor(e.d + 1e-6) })).filter(e => e.d >= 1).sort((p, q) => q.d - p.d);
     if (!out.length) return null;
     const e = out[0];
-    return Object.assign(e, { v: Math.round(e.v), w: b.w });
+    return Object.assign(e, { v: e.lim + e.sign * e.d, w: b.w });
   }
 
   // ---------- The check ----------
@@ -3260,13 +3271,14 @@
     const has = (...keys) => r.issues.some(i => keys.includes(i.key));
     const ok = (...titles) => titles.some(t => r.passed.some(p => p.title === t));
     const ended = r.passed.some(p => p.group === 'End card');
-    const fileOk = !!report && !has('file-ratio', 'file-size', 'file-late') && ok('Video format', 'Image format');
+    // A block after the video ends is a timing problem, not a problem with the format.
+    const fileOk = !!report && !has('file-ratio', 'file-size') && ok('Video format', 'Image format');
     return [
       { id: 'a-file', auto: true, text: 'Vertical 9:16, 1080 × 1920', on: fileOk },
       { id: 'a-safe', auto: true, text: 'Text inside safe frame', on: ok('Headline in safe frame', 'Subtitles in safe frame') && !has('safe-head', 'safe-subs', 'overlap') },
       { id: 'a-size', auto: true, text: 'Text 24 px or larger', on: ok('Text size') },
       { id: 'a-words', auto: true, text: 'Subtitle blocks 3–8 words, up to 3 lines', on: ok('Subtitle blocks') && ok('Lines per block') },
-      { id: 'a-timing', auto: true, text: 'One block at a time, 1 s or longer', on: ok('Block timing') && !has('skipped') },
+      { id: 'a-timing', auto: true, text: 'One block at a time, 1 s or longer', on: ok('Block timing') && !has('skipped', 'file-late') },
       // An end card that is not marked cannot be checked: then you tick it yourself.
       state.endCardAt === null || state.endCardAt === undefined
         ? { id: 'endcard', auto: true, manual: true, tag: 'Not marked', text: 'End card 1.5 s or longer', on: !!state.manual.endcard }
