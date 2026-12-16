@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v43.html`. Następna wolna: `index_v44.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v44.html`. Następna wolna: `index_v45.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -81,7 +81,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 - „Check yourself”: 5 punktów (literówki, fakty, obejrzane na telefonie, licencja muzyki, pierwsze słowo nieucięte). Ptaszki zapamiętane.
 
 ### Rules („Short Standard”)
-- 6 grup, 23 reguły: Safe zones, Subtitles, Opening, Pace, File, End card. Oznaczenie Auto (sprawdza SafeFrame) albo Manual (sprawdzasz Ty). 11 reguł Auto, 12 Manual. Nowe 15.12: „One block on screen at a time”, „Each block on screen 1 s or longer”, „Blocks with a broken time are listed, not hidden”; plansza „(mark its start in Timing)”.
+- 6 grup, 23 reguły: Safe zones, Subtitles, Opening, Pace, File, End card. Oznaczenie Auto (sprawdza SafeFrame) albo Manual (sprawdzasz Ty). 11 reguł Auto, 12 Manual. Nowe 15.12: „One block on screen at a time”, „Each block on screen 1 s or longer”, „No blocks with a broken time” (od 16.12 to issue, było tylko info); plansza „(mark its start in Timing)”.
 
 ### Strefy platform
 - Nakładki YouTube Shorts, TikTok, Reels (pasek u góry, przyciski z prawej, opis na dole). Klik w wiersz pokazuje nakładkę i mówi, co jest zasłonięte.
@@ -123,7 +123,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 **Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu), 16.12 też A (linia „Checked with”, opis eksportu „the settings SafeFrame checked”) i E (podpowiedź przy „No subtitles”). Zostały D i F.
 
-**Analiza przed oddaniem (16.12):** pełna lista w notatkach sesji analizy (`side-session-notes/local_9266b5fd-…/analiza-2026-12-16.md`). Zrobione punkty 3–7: „Ready for the checklist”, „Checked with”, ekran powitalny mówi o pliku napisów („Text burned into the video is not checked.”), pusty pasek bez tekstu, „Headline above safe frame”. Zrobione też drobne 8–15: kropki na osi z dziesiątą („0:00.2”), karta „Check a Short” bez długości obrazu bez napisów (było „0:02” z animacji), „Info only, not an issue”, plansza „Visible 2.1 s, minimum 1.5 s”, pytanie przed zastąpieniem własnego pliku przykładem (ekran powitalny), „What gets checked” z 6 punktami, README z regułami czasu i zdaniem o stylu napisów, Rules: „23 rules from my Short Standard (about 80 rules from 10 published Shorts)”. Zrobione też 16 (plansza na górze karty Timing) i 17 (przykład: „video 0:24” i „Video format · 1080 × 1920 · 9:16 (sample)” w zaliczonych). Zostało repo prywatne (prowadzący go nie otworzy).
+**Analiza przed oddaniem (16.12):** pełna lista w notatkach sesji analizy (`side-session-notes/local_9266b5fd-…/analiza-2026-12-16.md`). Zrobione punkty 3–7: „Ready for the checklist”, „Checked with”, ekran powitalny mówi o pliku napisów („Text burned into the video is not checked.”), pusty pasek bez tekstu, „Headline above safe frame”. Zrobione też drobne 8–15: kropki na osi z dziesiątą („0:00.2”), karta „Check a Short” bez długości obrazu bez napisów (było „0:02” z animacji), „Info only, not an issue”, plansza „Visible 2.1 s, minimum 1.5 s”, pytanie przed zastąpieniem własnego pliku przykładem (ekran powitalny), „What gets checked” z 6 punktami, README z regułami czasu i zdaniem o stylu napisów, Rules: „23 rules from my Short Standard (about 80 rules from 10 published Shorts)”. Zrobione też 16 (plansza na górze karty Timing) i 17 (przykład: „video 0:24” i „Video format · 1080 × 1920 · 9:16 (sample)” w zaliczonych). Potem niezależny test na żywej stronie (`side-session-notes/local_c0f75ac5-…/test-niezalezny-2026-12-16.md`) i jego 5 poprawek: zły plik filmu nic nie kasuje (najpierw próba odczytu w ukrytym odtwarzaczu), uszkodzony czas w SRT (`00:00:xx,000`) jest pomijany, a nie zamieniany na 0:00, blok z uszkodzonym czasem to issue (Needs fixes), New check pyta przed usunięciem, za szeroki tekst (długie słowo) dostaje radę „Break long words or make the text smaller”. Zostało repo prywatne (prowadzący go nie otworzy) i uwagi „po zaliczeniu” z testu.
 
 **Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). WebM bez długości: poprawione 16.12.
 

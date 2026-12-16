@@ -24,7 +24,7 @@ SafeFrame reads text from the subtitle file and from the headline that it draws.
 | --- | --- |
 | File | The video is 9:16 and 1080 px wide or more |
 | File | No subtitle starts after the video ends |
-| File | A block with a broken time is listed in the report, not hidden |
+| File | A block with a broken time (for example `00:00:xx,000`, or an end before its start) is an issue |
 | Safe zones | Text stays inside the safe frame: 250 px from the top, 340 px from the bottom, 90 px from the sides |
 | Safe zones | The headline does not cover the subtitles |
 | Safe zones | All text is 24 px or larger |
