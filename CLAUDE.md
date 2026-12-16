@@ -15,8 +15,9 @@ The app is called **SafeFrame** (top bar and browser tab title). Every change mu
 
 | Use | Dark | Light | Variable |
 | --- | --- | --- | --- |
-| App background | `#151236` | `#F7F6F4` | `--bg-app` |
-| Solid panels | `#1E1A45` | `#FFFFFF` | `--bg-panel` |
+| App background | `#141229` | `#F7F6F4` | `--bg-app` |
+| Solid panels | `#1C1A33` | `#FFFFFF` | `--bg-panel` |
+| Around the video (stage, video loaded) | `#131212` | theme (`--bg-glass`) | in `.canvas` rule |
 | Cards (glass in dark) | white 6% | `#FFFFFF` | `--bg-glass` |
 | Rows in cards | white 7% | `#F7F6F4` | `--bg-row` |
 | Inputs, inactive pills, tab track | `#2A2656` | `#EFEEEA` | `--bg-field` |
@@ -36,7 +37,7 @@ The app is called **SafeFrame** (top bar and browser tab title). Every change mu
 | Info dot | `#A3A0C2` | `#8A8A8A` | `--info` |
 | Brand violet (mark only) | `#8A3BE0` | `#8A3BE0` | `--brand-violet` |
 
-Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light is "light warm" (frame `Components – light warm`, node 143:628). Problem text in light mode stays `#D7192C`, because `#FF6F6F` on a light background is too pale for text.
+Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Since 16.12.2026 the dark navy is more muted: app background `#141229` (was `#151236`), panels `#1C1A33` (was `#1E1A45`). The Figma variables still have the old values until they are updated. Light is "light warm" (frame `Components – light warm`, node 143:628). Problem text in light mode stays `#D7192C`, because `#FF6F6F` on a light background is too pale for text.
 
 ### Colour rules
 
@@ -46,6 +47,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - **Violet only in the big mark on the welcome drop card** (and video boards). The logo in the top bars (landing, welcome, app) is one colour: the text colour (white in dark, black in light).
 - No other accent colours. No gradients in the app (except the hard-edged slider fill). No glows, no grid backgrounds, no emojis, no decorations.
 - The video frame shows the video as it is: it never changes with the theme (dark video stays dark in light mode). The empty upload frame is interface, so it follows the theme.
+- In dark mode the area around the loaded video is a neutral near-black `#131212`, as in video editors (Premiere): a tinted surround changes how the video looks. In light mode it follows the theme (a dark block in a light app looked wrong, decision 16.12.2026).
 
 ### Effects (the only exceptions)
 

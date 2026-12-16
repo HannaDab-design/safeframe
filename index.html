@@ -21,8 +21,8 @@
 
   :root {
     color-scheme: dark;
-    --bg-app: #151236;
-    --bg-panel: #1E1A45;
+    --bg-app: #141229;
+    --bg-panel: #1C1A33;
     --bg-glass: rgba(255, 255, 255, 0.06);
     --bg-row: rgba(255, 255, 255, 0.07);
     --bg-field: #2A2656;
@@ -163,6 +163,9 @@
     display: flex; align-items: center; justify-content: center;
     padding: 24px 48px;
   }
+  /* Dark mode: a neutral near-black around the video, as in video editors (since 16.12.2026). A tinted or light
+     surround changes how the video looks. Light mode keeps the theme. The empty upload frame is interface. */
+  :root:not([data-theme="light"]) body:not(.empty) .canvas { background: #131212; }
   .frame-wrap { position: relative; flex: none; --s: 1; }
   .frame {
     position: absolute; left: 0; top: 0;
@@ -653,7 +656,7 @@
   }
   :root:not([data-theme="light"]) .welcome {
     --w-sky: var(--bg-panel); --w-blob-top: rgba(254, 190, 212, 0.22); --w-blob-low: rgba(174, 242, 228, 0.16); --w-blob-mid: rgba(216, 210, 255, 0.10);
-    --w-frame: rgba(21, 18, 54, 0.85); --w-safe: rgba(255, 255, 255, 0.3);
+    --w-frame: rgba(20, 18, 41, 0.85); --w-safe: rgba(255, 255, 255, 0.3);
   }
   body.show-welcome { overflow: hidden; }
   body.show-welcome .welcome { display: flex; }

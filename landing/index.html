@@ -18,8 +18,8 @@
 
   :root {
     color-scheme: dark;
-    --bg-app: #151236;
-    --bg-panel: #1E1A45;
+    --bg-app: #141229;
+    --bg-panel: #1C1A33;
     --bg-glass: rgba(255, 255, 255, 0.06);
     --bg-row: rgba(255, 255, 255, 0.07);
     --bg-field: #2A2656;
@@ -34,7 +34,7 @@
     --warn: #FF6F6F;
     --warn-ink: #000000;
     --info: #A3A0C2;
-    --navy: #151236;
+    --navy: #141229;
     --shadow-sel: 0 6px 18px -2px rgba(23, 31, 89, 0.16), 0 1px 3px rgba(0, 0, 0, 0.06);
     --shadow-demo: 0 48px 96px -24px rgba(5, 3, 20, 0.85), 0 16px 32px -12px rgba(5, 3, 20, 0.6);
     --radius-card: 20px;
@@ -132,7 +132,7 @@
   /* Light: the same photo, but lighter, so the demo does not sit in a dark block. */
   :root[data-theme="light"] .shot { background: #FFFFFF; }
   :root[data-theme="light"] .shot .bg { opacity: 0.55; filter: blur(36px) saturate(1.2); }
-  :root[data-theme="light"] .shot img { border-color: rgba(21, 18, 54, 0.08); box-shadow: 0 48px 96px -24px rgba(23, 31, 89, 0.45), 0 16px 32px -12px rgba(23, 31, 89, 0.25); }
+  :root[data-theme="light"] .shot img { border-color: rgba(20, 18, 41, 0.08); box-shadow: 0 48px 96px -24px rgba(23, 31, 89, 0.45), 0 16px 32px -12px rgba(23, 31, 89, 0.25); }
 
   /* Sections */
   section { padding: 120px 0 0; }
@@ -169,10 +169,10 @@
   .frameviz { display: flex; flex-direction: column; align-items: center; gap: 20px; }
   .mini {
     position: relative; width: 140px; aspect-ratio: 9 / 16; border-radius: 6px;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 1px, transparent 1.6px) 0 0 / 9px 9px, #1E1A45;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 1px, transparent 1.6px) 0 0 / 9px 9px, #1C1A33;
     border: 1px solid var(--line-strong);
   }
-  :root[data-theme="light"] .mini { background: radial-gradient(circle, rgba(21, 18, 54, 0.25) 1px, transparent 1.6px) 0 0 / 9px 9px, #FFFFFF; }
+  :root[data-theme="light"] .mini { background: radial-gradient(circle, rgba(20, 18, 41, 0.25) 1px, transparent 1.6px) 0 0 / 9px 9px, #FFFFFF; }
   .mini .safe { position: absolute; left: 8.33%; right: 8.33%; top: 13.02%; bottom: 17.71%; border: 1px dashed var(--text-dim); }
   .mini .lbl { position: absolute; left: -30px; font: 400 10px var(--mono); color: var(--text-dim); }
   .mini .lbl.t { top: calc(13.02% - 7px); }
@@ -209,7 +209,7 @@
     background: #0B0B0B url("../sample/mountain.jpg") center / cover; box-shadow: var(--shadow-demo);
   }
   /* Zone sizes from the app (1080 × 1920). */
-  .zone { position: absolute; background: rgba(21, 18, 54, 0.55); border: 1px dashed rgba(255, 255, 255, 0.8); transition: top .25s, height .25s; }
+  .zone { position: absolute; background: rgba(20, 18, 41, 0.55); border: 1px dashed rgba(255, 255, 255, 0.8); transition: top .25s, height .25s; }
   .zone.t { left: 0; right: 0; top: 0; }
   .zone.r { right: 0; width: 8.33%; }
   .zone.b { left: 0; right: 0; bottom: 0; height: 17.71%; }
