@@ -2878,7 +2878,9 @@
         add({ key: 'cue-brief', group: 'Subtitles', el: 'sub', times: brief.map(c => c.cue.start), boxes: brief.map(c => c.box),
         title: 'On screen too briefly', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
         label: `${sec} s · min 1 s`, fix: 'Keep it on screen 1 s or longer, or join it with the next block.' }); }
-      if (!both.length && !brief.length) passed.push({ group: 'Subtitles', title: 'Block timing', detail: 'One block at a time, each 1 s or longer' });
+      // A block with a broken time also fails this rule (see below).
+      const broken = ((state.subs && state.subs.skipped) || []).length;
+      if (!both.length && !brief.length && !broken) passed.push({ group: 'Subtitles', title: 'Block timing', detail: 'One block at a time, each 1 s or longer' });
     }
     // Blocks the file has but SafeFrame cannot show (bad time, or end before start).
     const skipped = (state.subs && state.subs.skipped) || [];
@@ -3417,7 +3419,7 @@ Try it this Sunday
       `File: ${state.bgName || state.bgType || 'video'}` + (r.len ? ` · ${fmtTime(r.len)}` : '') + (state.subs ? ` · subtitles: ${state.subs.name}` : ''),
       `Checked: ${new Date().toLocaleString('en-GB')}`,
       '',
-      `Result: ${pass ? 'Pass' : 'Needs fixes'} (${r.issues.length} issues, ${r.passed.length} rules passed)`,
+      `Result: ${pass ? 'Pass' : 'Needs fixes'} (${r.issues.length} ${r.issues.length === 1 ? 'issue' : 'issues'}, ${r.passed.length} ${r.passed.length === 1 ? 'rule' : 'rules'} passed)`,
       ...(checkedWith() ? [checkedWith()] : []),
       ''
     ];
