@@ -71,6 +71,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - It is a brand surface: the mark in the drop card is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
 - Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
 - Below 1024 px wide (and on a phone): one column, no drop card. From 1024 to 1200 px the card is 380 wide and the headline 56 px.
+- Footer at the bottom, as on the landing: "Safe zones for vertical Shorts.", a link "About SafeFrame" to the landing (`landing/`) and "Made in the Product Lab AI course · 2026". The app logo still opens the welcome screen, not the landing (decision 16.12.2026).
 
 ### Shapes and layout
 
@@ -91,9 +92,9 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 
 - Interface and headings: **Geist** (since 15.12.2026; Space Grotesk was too heavy). The look follows the Paper website: light, tight headings, hierarchy by colour, not by weight.
 - Numbers only (times, px, limits, counters, sizes like `1080 × 1920`, labels on the frame): **JetBrains Mono**. Group titles, eyebrows and Auto / Manual tags use Geist.
-- **Space Grotesk** is a brand font only: the welcome headline. The "SafeFrame" name in the top bars uses Geist 600, as on the landing (since 15.12.2026). It also stays as a font choice for the video headline.
+- **Space Grotesk** stays only as a font choice for the video headline. The welcome headline uses Geist 500, 64px, line height 1.04, letter spacing −4.5%, as on the landing (since 16.12.2026). The "SafeFrame" name in the top bars uses Geist 600.
 - All three fonts are included as woff2 files in the `fonts/` folder next to `index.html` (OFL licence), so the app works offline. No font downloads from the internet.
-- Weights: body 400, buttons, tabs and headings 600, no 700 except the brand font. Headings have negative letter spacing (verdict −3%, section heading −1.5%).
+- Weights: body 400, buttons, tabs and headings 600, the welcome headline 500, no 700. Headings have negative letter spacing (verdict −3%, section heading −1.5%).
 - Sizes (from Figma text styles): Heading/L 28 (verdict), Heading/M 20, Section heading 15 semibold, Body 13 regular, Label 12 secondary colour, Button 14 semibold, Group title 11 uppercase +4% letter spacing secondary colour, Number mono 13, Small mono 11.
 
 ### Words

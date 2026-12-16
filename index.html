@@ -312,6 +312,14 @@
     overflow: hidden;
   }
   .zone.hit { border-color: var(--warn); background: var(--warn-tint); color: #fff; }
+  /* Narrow side zones (action buttons, 90 px): the label is a small horizontal tag at the top that
+     reaches into the frame, so it stays readable and is not cut off. */
+  .zone.narrow { overflow: visible; padding: 0; }
+  .zone-tag {
+    position: absolute; top: calc(var(--px) * -1.5); right: calc(var(--px) * -1.5); white-space: nowrap;
+    padding: calc(var(--px) * 6) calc(var(--px) * 8);
+    background: rgba(0, 0, 0, 0.75); border: inherit; border-color: inherit;
+  }
 
   /* ---------- Transport ---------- */
   .transport {
@@ -660,13 +668,21 @@
   .w-left { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
   .w-hero { margin: auto 0; padding-top: 24px; }
   .w-eyebrow { margin: 0 0 12px; font: 500 13px var(--mono); letter-spacing: 0.06em; color: var(--text-accent); }
-  .w-hero h1 { margin: 0; font-family: var(--brand-font); font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+  /* Same headline as on the landing: Geist 500, tight. */
+  .w-hero h1 { margin: 0; font-family: var(--font); font-size: 64px; font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; }
   .w-hero h1 .grad {
     background: linear-gradient(92.7deg, #E1386F 25%, #3841ED 95%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .w-lead { margin: 18px 0 22px; max-width: 540px; font-size: 18px; font-weight: 400; line-height: 1.5; color: var(--text-dim); }
   .w-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  /* Footer as on the landing: at the bottom of the welcome screen, with a link to the landing. */
+  .w-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-top: auto; flex: none;
+    width: 100%; max-width: 1440px; margin-inline: auto; padding: 24px 60px 24px 72px; font-size: 13px; color: var(--text-dim); }
+  .w-foot .grow { flex: 1; }
+  .w-foot a { color: inherit; text-decoration: none; }
+  .w-foot a:hover { color: var(--text); }
+  .w-foot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
   .w-actions .btn { height: auto; padding: 14px 26px; font-size: 15px; font-weight: 600; }
   .w-actions .btn:not(.primary) { border-color: var(--line-strong); }
   :root[data-theme="light"] .w-actions .btn:not(.primary) { background: #FFFFFF; }
@@ -711,6 +727,7 @@
   @media (max-width: 1200px) {
     .w-body { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 12px 32px 24px 40px; }
     .w-top { padding: 0 32px 0 40px; }
+    .w-foot { padding: 24px 32px 24px 40px; }
     .topbar { padding-left: 40px; }
     .w-hero h1 { font-size: 56px; }
   }
@@ -725,9 +742,10 @@
     .w-top .std { display: none; }
     .w-top .theme-toggle { margin-left: auto; }
     .w-body { display: block; padding: 24px 20px 32px 40px; }
+    .w-foot { padding: 16px 20px 24px 40px; }
     .w-left { gap: 32px; }
     .w-hero { padding-top: 0; }
-    .w-hero h1 { font-size: 36px; }
+    .w-hero h1 { font-size: 40px; }
     .w-lead { font-size: 16px; }
     .w-actions { flex-direction: column; gap: 10px; }
     .w-actions .btn { width: 100%; }
@@ -763,6 +781,7 @@
     .topbar, .w-top { height: 60px; padding-left: 20px; }
     .w-top { padding-right: 20px; }
     .w-body { padding-left: 20px; }
+    .w-foot { padding-left: 20px; }
   }
 </style>
 <script>
@@ -821,6 +840,12 @@
       </div>
       <input type="file" id="wFile" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden>
     </div>
+    <footer class="w-foot">
+      <span>Safe zones for vertical Shorts.</span>
+      <span class="grow"></span>
+      <a href="landing/">About SafeFrame</a>
+      <span>Made in the Product Lab AI course · 2026</span>
+    </footer>
   </section>
   <header class="topbar">
     <button type="button" class="brand" id="homeBtn" title="Home" aria-label="SafeFrame home">
@@ -2585,11 +2610,13 @@
     if (!z) return;
     z.areas.forEach((a, i) => {
       const d = document.createElement('div');
-      d.className = 'zone';
+      const narrow = a.w < 200;
+      d.className = 'zone' + (narrow ? ' narrow' : '');
       d.dataset.i = i;
       d.style.left = a.x + 'px'; d.style.top = a.y + 'px';
       d.style.width = a.w + 'px'; d.style.height = a.h + 'px';
-      d.textContent = a.label;
+      if (narrow) { const t = document.createElement('span'); t.className = 'zone-tag'; t.textContent = a.label; d.append(t); }
+      else d.textContent = a.label;
       layer.appendChild(d);
     });
   }

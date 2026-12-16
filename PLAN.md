@@ -1,6 +1,6 @@
 # SafeFrame – stan i plan
 
-Stan na 15.12.2026 w nocy (po poprawkach 1–5). Spisane z kodu (`index.html`), z raportów testów z 15.12 (`przeglad-funkcji.md`, `przeglad-funkcji-2.md` w notatkach sesji „kurs-landingi”) i z własnego testu na żywej stronie.
+Stan na 16.12.2026 (po poprawkach 0–7 i zmianach ekranu powitalnego). Spisane z kodu (`index.html`), z raportów testów z 15.12 (`przeglad-funkcji.md`, `przeglad-funkcji-2.md` w notatkach sesji „kurs-landingi”) i z własnego testu na żywej stronie.
 
 SafeFrame sprawdza pionowy Short (9:16, 1080 × 1920) przed publikacją: czy napisy i nagłówek mieszczą się w ramce 250 / 340 / 90 px, czy bloki napisów są krótkie i czytelne, czy plansza końcowa stoi dość długo. Wynik to werdykt **Pass** albo **Needs fixes** i lista problemów z sekundą każdego.
 
@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v35.html`. Następna wolna: `index_v36.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v37.html`. Następna wolna: `index_v38.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -27,6 +27,8 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 - Logo w aplikacji wraca na ten ekran i zostawia sprawdzenie. Przycisk mówi wtedy „Back to your check”.
 - Logo (znak + „SafeFrame”) jest takie samo i w tym samym miejscu co na landingu: znak 15 × 24 w kolorze tekstu, Geist 600, pasek 64 px, 72 / 40 / 20 px od lewej (commit `bb47fc0`).
 - Na telefonie i poniżej 1024 px: jedna kolumna, bez karty upuszczania.
+- Nagłówek jak na landingu: Geist 500, 64 px, wysokość linii 1,04, odstęp liter −4,5% (było Space Grotesk 700). Telefon: 40 px (16.12).
+- Stopka jak na landingu: „Safe zones for vertical Shorts.”, link „About SafeFrame” do landingu (`landing/`), „Made in the Product Lab AI course · 2026”. Logo w aplikacji dalej prowadzi do ekranu powitalnego, nie do landingu (decyzja Hanny 16.12).
 
 ### Wczytanie
 - Film MP4, MOV albo WebM. Obraz tylko przez kartę Background (w edycji) i w przykładzie. Obraz z dysku ma to samo sprawdzenie 9:16 / 1080 × 1920 co film (przykład nie, bo jego zdjęcie 446 × 792 zastępuje film 1080 × 1920).
@@ -83,6 +85,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 ### Strefy platform
 - Nakładki YouTube Shorts, TikTok, Reels (pasek u góry, przyciski z prawej, opis na dole). Klik w wiersz pokazuje nakładkę i mówi, co jest zasłonięte.
+- Wąska strefa przycisków z prawej (90 px) ma etykietę jako mały poziomy znacznik u góry strefy, który wchodzi w kadr. Wcześniej napis był ucięty, a pionowy byłby nieczytelny (16.12).
 - Strefy leżą poza ramką 250 / 340 / 90. Tekst w ramce jest więc czysty na każdej platformie. Liczby są orientacyjne (nie porównane ze zrzutami z telefonu).
 
 ### Edycja (zwinięte karty pod raportem)
@@ -95,7 +98,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 - Na telefonie notka: „Editing text and animation works best on a computer.”
 
 ### Wygląd i inne
-- Design system v2: ciemny granat i jasny ciepły, przełącznik słońce / księżyc, start według ustawień systemu. Fonty Geist (interfejs i nazwa w logo), JetBrains Mono (liczby), Space Grotesk (nagłówek powitania), wszystkie jako pliki.
+- Design system v2: ciemny granat i jasny ciepły, przełącznik słońce / księżyc, start według ustawień systemu. Fonty Geist (interfejs i nazwa w logo), JetBrains Mono (liczby), Space Grotesk (tylko jako font do wyboru dla nagłówka filmu), wszystkie jako pliki.
 - Klawisze: Spacja (odtwarzanie), L (pętla), M (dźwięk), Esc (odznacz).
 - Telefon 375 px: kadr na całą szerokość, raport pod spodem, bez przewijania w bok.
 
@@ -136,6 +139,7 @@ Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, o
 
 1. Drobne zrobione 16.12 (PDF, „Check again”, WebM bez długości, dziesiąte części sekundy). Zostały poprawki z przeglądu wizualnego (przed edycją `index.html` napisać do sesji „SafeFrame: wizualny przegląd”).
 2. Pełny przebieg: przykład → Load fixed version → Pass, własny film + SRT, film bez SRT, telefon 375 px, konsola czysta.
+2a. Zrobione 16.12: czytelna etykieta wąskiej strefy, nagłówek i stopka ekranu powitalnego jak na landingu.
 3. Film 3–5 min i formularz Airtable (`ZALICZENIE.md`).
 
 ## Później (po zaliczeniu)
@@ -155,3 +159,4 @@ Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, o
 - 06.12.2026: kierunek „audytor jakości”, design system v2, raport Pass / Needs fixes, Checklist, Rules.
 - 15.12.2026: repo na GitHubie, Vercel, uczciwy werdykt, grupa File, przykład z „Load fixed version”, ekran powitalny, kolory granat / ciepły jasny, font Geist.
 - 15.12.2026 w nocy: logo jak na landingu, reguły czasu z pliku napisów, sprawdzenie obrazu, uczciwa Checklist, podpowiedzi „jak poprawić”, Export for editing.
+- 16.12.2026: PDF i inne nieznane pliki, „Check again”, WebM bez długości, dziesiąte części sekundy, długość obrazu z napisów. Poziomy znacznik „Action buttons”, nagłówek i stopka ekranu powitalnego jak na landingu.
