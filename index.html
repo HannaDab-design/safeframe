@@ -673,10 +673,8 @@
   .w-eyebrow { margin: 0 0 12px; font: 500 13px var(--mono); letter-spacing: 0.06em; color: var(--text-accent); }
   /* Same headline as on the landing: Geist 500, tight. */
   .w-hero h1 { margin: 0; font-family: var(--font); font-size: 64px; font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; }
-  .w-hero h1 .grad {
-    background: linear-gradient(92.7deg, #E1386F 25%, #3841ED 95%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
+  /* "Short" in coral, as on the landing (since 16.12.2026). */
+  .w-hero h1 .grad { color: var(--warn); }
   .w-lead { margin: 18px 0 22px; max-width: 540px; font-size: 18px; font-weight: 400; line-height: 1.5; color: var(--text-dim); }
   .w-actions { display: flex; flex-wrap: wrap; gap: 16px; }
   /* Footer as on the landing: at the bottom of the welcome screen, with a link to the landing. */
@@ -1291,6 +1289,18 @@
     <section class="card section" data-sec="timing">
       <button class="section-head"><span>Timing</span><svg width="8" height="8" viewBox="0 0 8 8"><path d="M2.5 1l3 3-3 3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
       <div class="section-body">
+        <!-- End card first: the report hints send you here to mark it. -->
+        <div class="row first">
+          <div class="label">End card starts at <span class="num-wrap"><input class="num" id="endNum" type="number" min="0" step="0.1" placeholder="–">s</span></div>
+          <div class="hstack">
+            <button class="btn small grow" id="endSetBtn" title="Use the current playhead position">Set to playhead</button>
+            <button class="btn small" id="endClearBtn">Clear</button>
+          </div>
+          <div class="hint">Mark where the end card with the call to action starts. It should stay 1.5 s or longer.</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="group-title">Headline animation</div>
         <div class="row first">
           <div class="label">Duration <span class="num-wrap"><input class="num" id="durNum" type="number" min="0.1" max="4" step="0.05">s</span></div>
           <input type="range" id="durRange" min="0.1" max="4" step="0.05">
@@ -1319,16 +1329,6 @@
           <path id="curvePath" fill="none" style="stroke:var(--text)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
           <line id="curveHead" y1="4" y2="84" style="stroke:var(--accent)" stroke-width="1" vector-effect="non-scaling-stroke"/>
         </svg>
-
-        <div class="divider"></div>
-        <div class="row first">
-          <div class="label">End card starts at <span class="num-wrap"><input class="num" id="endNum" type="number" min="0" step="0.1" placeholder="–">s</span></div>
-          <div class="hstack">
-            <button class="btn small grow" id="endSetBtn" title="Use the current playhead position">Set to playhead</button>
-            <button class="btn small" id="endClearBtn">Clear</button>
-          </div>
-          <div class="hint">Mark where the end card with the call to action starts. It should stay 1.5 s or longer.</div>
-        </div>
         <div class="hint"><kbd>Space</kbd> play/pause · <kbd>L</kbd> loop · <kbd>M</kbd> sound · arrows nudge text</div>
       </div>
     </section>
@@ -2885,6 +2885,8 @@
         detail: `${size}. Platforms scale it up to 1080 × 1920 and compress it, so it may look soft.`, label: '',
         fix: 'Export it again at 1080 × 1920.' });
       else passed.push({ group: 'File', title: `${Kind} format`, detail: `${size} · 9:16` });
+    } else if (isSampleBg()) {
+      passed.push({ group: 'File', title: 'Video format', detail: '1080 × 1920 · 9:16 (sample)' });
     }
     if (hasSubs && vidLen) {
       const late = cues.filter(c => c.cue.start >= vidLen - 0.05);
@@ -2949,7 +2951,8 @@
     $('verdictDot').className = 'dot ' + (pass ? 'ok' : 'bad');
     $('verdictText').textContent = pass ? 'Pass' : 'Needs fixes';
     const rulesTxt = `${passed.length} ${passed.length === 1 ? 'rule' : 'rules'} passed`;
-    const lenTxt = len ? ` · ${state.bgType === 'image' ? 'image' : 'video'} ${fmtTime(len)}` : '';
+    // The sample image stands in for a video, so call it a video.
+    const lenTxt = len ? ` · ${state.bgType === 'image' && !isSampleBg() ? 'image' : 'video'} ${fmtTime(len)}` : '';
     $('verdictSub').textContent = pass
       ? `Ready for the checklist · ${rulesTxt}${lenTxt}`
       : `${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} · ${rulesTxt}${lenTxt}`;
@@ -3097,9 +3100,7 @@
     const has = (...keys) => r.issues.some(i => keys.includes(i.key));
     const ok = (...titles) => titles.some(t => r.passed.some(p => p.title === t));
     const ended = r.passed.some(p => p.group === 'End card');
-    // The sample image has no size check: it stands in for a 1080 × 1920 Short.
-    const sampleBg = state.bgType === 'image' && !state.bgSize && /^Sample Short/.test(state.bgName || '');
-    const fileOk = !!report && !has('file-ratio', 'file-size', 'file-late') && (ok('Video format', 'Image format') || sampleBg);
+    const fileOk = !!report && !has('file-ratio', 'file-size', 'file-late') && ok('Video format', 'Image format');
     return [
       { id: 'a-file', auto: true, text: 'Vertical 9:16, 1080 × 1920', on: fileOk },
       { id: 'a-safe', auto: true, text: 'Text inside safe frame', on: ok('Headline in safe frame', 'Subtitles in safe frame') && !has('safe-head', 'safe-subs', 'overlap') },
@@ -3330,6 +3331,8 @@ Try it this Sunday
 
   // The same sample after the fixes: headline below the top bar, long blocks split.
   const isSample = () => !!(state.subs && state.subs.name === 'sample-short.srt');
+  // The sample image has no size on purpose: it stands in for a 1080 × 1920 Short.
+  function isSampleBg() { return state.bgType === 'image' && !state.bgSize && /^Sample Short/.test(state.bgName || ''); }
   const FIXED_SRT = `1
 00:00:00,300 --> 00:00:02,800
 Every Sunday I plan my week

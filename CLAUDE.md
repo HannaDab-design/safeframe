@@ -68,7 +68,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Light 
 - Figma frame `00 Welcome – start · light · poprawki` (node 131:1663). It lives in `index.html` as `#welcome`, a full-screen layer over the app.
 - It shows when no video or image is loaded, and again after New check. With a saved video the app opens directly.
 - The logo in the app top bar opens the welcome screen and keeps the video, subtitles and report. Then the main button says "Back to your check" and returns to the app. New check clears everything and opens the welcome screen. A new video that replaces the previous one also starts a fresh check (subtitles, headline, end card are cleared); subtitles added before the first video stay.
-- It is a brand surface: the mark in the drop card is violet, "Short" in the headline has the pink-to-blue gradient, and the drop card has soft colour blobs. These are allowed only here, never in the app.
+- It is a brand surface: the mark in the drop card is violet, "Short" in the headline is coral `#FF6F6F` in both modes (as on the landing, since 16.12.2026), and the drop card has soft colour blobs. These are allowed only here, never in the app.
 - Start a check and the drop card open the file picker. Try a sample Short loads the sample. Dropping a file anywhere loads it.
 - Below 1024 px wide (and on a phone): one column, no drop card. From 1024 to 1200 px the card is 380 wide and the headline 56 px.
 - Footer at the bottom, as on the landing: "Safe zones for vertical Shorts.", a link "About SafeFrame" to the landing (`landing/`) and "Made in the Product Lab AI course · 2026". The app logo still opens the welcome screen, not the landing (decision 16.12.2026).

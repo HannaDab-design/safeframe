@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v41.html`. Następna wolna: `index_v42.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v43.html`. Następna wolna: `index_v44.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.
@@ -93,7 +93,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 - Text: nagłówek, domyślnie wyłączony. Treść, font (też własny plik), rozmiar, grubość, kolor, wyróżnienie słów, wyrównanie, odstępy, tło, cień, obrys. Strzałki przesuwają zaznaczony nagłówek.
 - Subtitles: plik napisów i ich styl (font, rozmiar, kolor, pozycja Y, szerokość, tło, cień, obrys).
 - Animation: wejście nagłówka (przenikanie, wsunięcie, powiększenie), czas, opóźnienie, 5 krzywych.
-- Timing: „End card starts at”.
+- Timing: na górze „End card starts at”, pod nim grupa „Headline animation” (od 16.12).
 - „Reset settings” (zostawia film i napisy).
 - Na telefonie notka: „Editing text and animation works best on a computer.”
 
@@ -123,7 +123,7 @@ Każdy problem ma jedno zdanie „jak poprawić”, np. „Move the headline dow
 
 **Uwagi z przeglądu 16.12 (sesja analizy), do decyzji później:** A – opis eksportu i JSON obiecują „copy in your editor” (lepiej „settings SafeFrame checked”); linia „Checked with: …” ze stylem napisów w raporcie; D – w JSON pole `direction` tylko przy wsunięciu z boku; E – podpowiedź przy „No subtitles”; F – eksport wyłączony bez napisów. Zrobione: B („Ready to check.”), C (długość obrazu), 16.12 też A (linia „Checked with”, opis eksportu „the settings SafeFrame checked”) i E (podpowiedź przy „No subtitles”). Zostały D i F.
 
-**Analiza przed oddaniem (16.12):** pełna lista w notatkach sesji analizy (`side-session-notes/local_9266b5fd-…/analiza-2026-12-16.md`). Zrobione punkty 3–7: „Ready for the checklist”, „Checked with”, ekran powitalny mówi o pliku napisów („Text burned into the video is not checked.”), pusty pasek bez tekstu, „Headline above safe frame”. Zrobione też drobne 8–15: kropki na osi z dziesiątą („0:00.2”), karta „Check a Short” bez długości obrazu bez napisów (było „0:02” z animacji), „Info only, not an issue”, plansza „Visible 2.1 s, minimum 1.5 s”, pytanie przed zastąpieniem własnego pliku przykładem (ekran powitalny), „What gets checked” z 6 punktami, README z regułami czasu i zdaniem o stylu napisów, Rules: „23 rules from my Short Standard (about 80 rules from 10 published Shorts)”. Zostały 16 (plansza na dole karty Timing), 17 (przykład „image 0:24”) i repo prywatne (prowadzący go nie otworzy).
+**Analiza przed oddaniem (16.12):** pełna lista w notatkach sesji analizy (`side-session-notes/local_9266b5fd-…/analiza-2026-12-16.md`). Zrobione punkty 3–7: „Ready for the checklist”, „Checked with”, ekran powitalny mówi o pliku napisów („Text burned into the video is not checked.”), pusty pasek bez tekstu, „Headline above safe frame”. Zrobione też drobne 8–15: kropki na osi z dziesiątą („0:00.2”), karta „Check a Short” bez długości obrazu bez napisów (było „0:02” z animacji), „Info only, not an issue”, plansza „Visible 2.1 s, minimum 1.5 s”, pytanie przed zastąpieniem własnego pliku przykładem (ekran powitalny), „What gets checked” z 6 punktami, README z regułami czasu i zdaniem o stylu napisów, Rules: „23 rules from my Short Standard (about 80 rules from 10 published Shorts)”. Zrobione też 16 (plansza na górze karty Timing) i 17 (przykład: „video 0:24” i „Video format · 1080 × 1920 · 9:16 (sample)” w zaliczonych). Zostało repo prywatne (prowadzący go nie otworzy).
 
 **Reguły z plików napisów:** dwa bloki naraz, blok krótszy niż 1 s i pominięty blok są zrobione 15.12 (`5e0cb96`). WebM bez długości: poprawione 16.12.
 
