@@ -289,6 +289,13 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
+  /* Spoken word: the word that is spoken now. Scale changes the layout in every layer, so the layers stay in line.
+     The highlight padding has a negative margin, so it does not move the words. Colour is painted on the top layer only. */
+  .sub-box[data-word="scale"] .sw.on { font-size: 1.25em; }
+  .sub-box[data-word="highlight"] .sw.on { padding: 0 .12em; margin: 0 -.12em; border-radius: .14em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sub-box[data-word="highlight"] .sub-fill .sw.on { background: var(--sub-word); color: var(--sub-word-ink); }
+  .sub-box:is([data-word="colour"], [data-word="scale"]) .sub-fill .sw.on { color: var(--sub-word); }
 
   /* Outlines for headline and subtitles: blue = selection, red = problem */
   .text-box::after, .sub-box::after {
@@ -759,6 +766,14 @@
   .welcome.intro .w-step:nth-child(1) { animation-delay: 360ms; }
   .welcome.intro .w-step:nth-child(2) { animation-delay: 420ms; }
   .welcome.intro .w-step:nth-child(3) { animation-delay: 480ms; }
+  /* Exit to the app (sample, file, Back to your check): the welcome fades out and the app comes in
+     part by part, as the welcome does. The script adds these classes only when motion is allowed. */
+  @keyframes w-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  .welcome.leaving { display: flex; pointer-events: none; animation: w-fade-out .36s ease-out both; }
+  body.app-intro :is(.topbar, .stage, .panel) { animation: w-rise .9s cubic-bezier(.16, 1, .3, 1) both; --rise: 16px; }
+  body.app-intro .topbar { animation-delay: 80ms; --rise: 8px; }
+  body.app-intro .stage { animation-delay: 160ms; }
+  body.app-intro .panel { animation-delay: 260ms; }
   /* Medium windows: narrower card and headline. */
   @media (max-width: 1200px) {
     .w-body { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 12px 32px 24px 40px; }
@@ -1239,6 +1254,25 @@
         </div>
 
         <div class="divider"></div>
+        <div class="group-title">Spoken word</div>
+        <div class="row">
+          <div class="seg-ctrl" id="subWordCtrl">
+            <button data-v="off">Off</button>
+            <button data-v="highlight">Highlight</button>
+            <button data-v="colour">Colour</button>
+            <button data-v="scale">Scale</button>
+          </div>
+        </div>
+        <div class="row" id="subWordColorRow">
+          <div class="label">Word colour</div>
+          <div class="color-row">
+            <label class="swatch"><span class="chip" id="subWordChip"></span><input type="color" id="subWordPick"></label>
+            <input class="field" id="subWordHex" maxlength="7" spellcheck="false">
+          </div>
+        </div>
+        <div class="hint" id="subWordHint"></div>
+
+        <div class="divider"></div>
         <div class="group-title">Layout</div>
         <div class="row">
           <div class="label">Bottom edge (Y) <span class="num-wrap"><input class="num" id="subYNum" type="number" min="200" max="1920" step="1">px</span></div>
@@ -1433,6 +1467,7 @@
     subs: null,                 // { name, cues: [{ start, end, text }] }
     subFont: 'system', subWeight: 600, subSize: 52, subColor: '#ffffff',
     subY: 1560, subWidth: 800,
+    subWord: 'off', subWordColor: '#ffd400',   // spoken word: off, highlight, colour or scale
     subBoxOn: true, subBoxColor: '#000000', subBoxOpacity: 60, subBoxPadding: 14, subBoxRadius: 8,
     // readability: shadow and outline (head = headline, sub = subtitles)
     headShOn: false, headShColor: '#000000', headShOpacity: 60, headShBlur: 16, headShDist: 6,
@@ -1983,7 +2018,34 @@
     s.setProperty('--sub-pad-h', padH + 'px');
     s.setProperty('--sub-pad-v', padV + 'px');
     s.setProperty('--sub-rad', (state.subBoxOn ? state.subBoxRadius : 0) + 'px');
+    s.setProperty('--sub-word', state.subWordColor);
+    s.setProperty('--sub-word-ink', inkOn(state.subWordColor));
+    if (state.subWord === 'off') delete el.dataset.word; else el.dataset.word = state.subWord;
     s.textShadow = 'none';
+  }
+  // Black or white text, whichever reads better on the highlight colour.
+  function inkOn(hex) {
+    const n = parseInt((normHex(hex) || '#ffffff').slice(1), 16);
+    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return L > 0.18 ? '#000000' : '#ffffff';
+  }
+  // Spoken word timing. A subtitle file has times only for whole blocks, so the block time is split
+  // between its words by the number of letters. Close to the voice, not exact.
+  const wordsOf = (text) => text.split(/\s+/).filter(Boolean);
+  function spokenIndex(cue, t) {
+    const w = wordsOf(cue.text).map(x => Math.max(1, (x.match(/[\p{L}\p{N}]/gu) || []).length));
+    if (!w.length) return -1;
+    const total = w.reduce((a, b) => a + b, 0);
+    let at = clamp((t - cue.start) / Math.max(0.001, cue.end - cue.start), 0, 0.9999) * total;
+    for (let i = 0; i < w.length; i++) { at -= w[i]; if (at < 0) return i; }
+    return w.length - 1;
+  }
+  // Mark the spoken word (index over all words of the shown text) in every layer.
+  function setSpoken(el, idx) {
+    for (const w of el.querySelectorAll('.sw.on')) w.classList.remove('on');
+    if (idx < 0) return;
+    for (const w of el.querySelectorAll(`.sw[data-w="${idx}"]`)) w.classList.add('on');
   }
   // Three stacked copies with identical layout: background boxes, outline, text.
   function buildSub(el, text) {
@@ -1992,11 +2054,24 @@
       const layer = document.createElement('div');
       layer.className = cls;
       if (cls !== 'sub-layer ink sub-fill') layer.setAttribute('aria-hidden', 'true');
+      let wi = 0;
       text.split('\n').forEach((line, i) => {
         if (i) layer.appendChild(document.createElement('br'));
         const span = document.createElement('span');
         span.className = 'sub-line';
-        span.textContent = line;
+        if (state.subWord === 'off') span.textContent = line;
+        else {
+          // Each word in its own span, so the spoken word can be marked. Spaces stay as text.
+          for (const part of line.split(/(\s+)/)) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) { span.appendChild(document.createTextNode(part)); continue; }
+            const w = document.createElement('span');
+            w.className = 'sw';
+            w.dataset.w = wi++;
+            w.textContent = part;
+            span.appendChild(w);
+          }
+        }
         layer.appendChild(span);
       });
       el.appendChild(layer);
@@ -2006,16 +2081,36 @@
   function applySubFx(el) {
     applyFx('sub', el.querySelector('.fx-stroke'), el.querySelector('.sub-fill'));
   }
-  let shownSub = null;
+  let shownSub = null, shownWord = -1;
   function renderSubs(t) {
     let text = cueTextAt(t);
-    if (!text && !playing && subEditing()) text = longestCue() || 'Subtitles appear here';
-    if (text !== shownSub) {
-      shownSub = text;
+    let placeholder = false;
+    if (!text && !playing && subEditing()) { text = longestCue() || 'Subtitles appear here'; placeholder = true; }
+    const key = state.subWord + '|' + text;
+    if (key !== shownSub) {
+      shownSub = key;
+      shownWord = -1;
       if (text) buildSub(subBox, text);
       else subBox.replaceChildren();
       subBox.classList.toggle('empty', !text);
     }
+    // The spoken word: in the placeholder the first word, so the style shows while editing.
+    let idx = -1;
+    if (text && state.subWord !== 'off') {
+      if (placeholder) idx = 0;
+      else {
+        let offset = 0;
+        for (const c of state.subs.cues) {
+          if (c.start > t) break;
+          if (t < c.end) {
+            const i = spokenIndex(c, t);
+            if (idx < 0 && i >= 0) idx = offset + i;
+            offset += wordsOf(c.text).length;
+          }
+        }
+      }
+    }
+    if (idx !== shownWord) { shownWord = idx; setSpoken(subBox, idx); }
   }
   function renderSubStyle() {
     applySubStyle(subBox);
@@ -2309,6 +2404,7 @@
     $('subSizeRange').value = state.subSize; $('subSizeNum').value = state.subSize;
     $('subColorPick').value = state.subColor; $('subColorHex').value = state.subColor.toUpperCase();
     $('subColorChip').style.background = state.subColor;
+    renderSubWordControls();
     $('subYRange').value = state.subY; $('subYNum').value = state.subY;
     $('subWRange').value = state.subWidth; $('subWNum').value = state.subWidth;
     $('subBoxPick').value = state.subBoxColor; $('subBoxHex').value = state.subBoxColor.toUpperCase();
@@ -2710,20 +2806,31 @@
   function measureCues() {
     if (!state.subs || !state.subs.cues.length) return [];
     const key = JSON.stringify([state.subs.name, state.subs.cues.length, subsEnd(), state.subFont, customFamily, state.subWeight,
-      state.subSize, state.subY, state.subWidth, state.subBoxOn, state.subBoxPadding, state.subOlOn, state.subOlWidth, fontEpoch]);
+      state.subSize, state.subY, state.subWidth, state.subBoxOn, state.subBoxPadding, state.subOlOn, state.subOlWidth, state.subWord, fontEpoch]);
     if (key === cueCache.key) return cueCache.list;
     const sc = document.createElement('div');
     sc.className = 'sub-box measure';
     applySubStyle(sc);
     frame.appendChild(sc);
+    // Scale and Highlight make the spoken word take more room. The block is measured once for each
+    // spoken word and the largest result counts, so a Pass is true for every moment of the block.
+    const grows = state.subWord === 'scale' || state.subWord === 'highlight';
     const list = state.subs.cues.map((cue) => {
       buildSub(sc, cue.text);
-      const raw = [];
-      for (const s of sc.querySelectorAll('.bgl .sub-line')) raw.push(...s.getClientRects());
-      const rects = inflate(toFrameRects(raw), outlineWidth('sub'));
-      const tops = [];
-      for (const r of rects) if (!tops.some(t => Math.abs(t - r.y) < state.subSize * 0.5)) tops.push(r.y);
-      return { cue, rects, box: bounds(rects), lines: Math.max(1, tops.length), words: countWords(cue.text) };
+      const bgl = sc.querySelector('.bgl');
+      const n = grows ? bgl.querySelectorAll('.sw').length : 0;
+      let rects = [], lines = 1;
+      for (const k of n ? [...Array(n).keys()] : [-1]) {
+        setSpoken(bgl, k);
+        const raw = [];
+        for (const s of bgl.querySelectorAll('.sub-line, .sw.on')) raw.push(...s.getClientRects());
+        const rs = inflate(toFrameRects(raw), outlineWidth('sub'));
+        const tops = [];
+        for (const r of rs) if (!tops.some(t => Math.abs(t - r.y) < state.subSize * 0.5)) tops.push(r.y);
+        rects = rects.concat(rs);
+        lines = Math.max(lines, tops.length);
+      }
+      return { cue, rects, box: bounds(rects), lines, words: countWords(cue.text) };
     });
     sc.remove();
     cueCache = { key, list };
@@ -2991,7 +3098,9 @@
   function checkedWith() {
     if (!state.subs || !state.subs.cues.length) return '';
     return `Checked with subtitles in ${fontLabel(state.subFont)}, ${state.subSize} px, bottom edge at y ${state.subY}, `
-      + `${state.subWidth} px wide. Use the same in your editor.`;
+      + `${state.subWidth} px wide`
+      + (state.subWord === 'scale' ? ', spoken word 125% larger' : state.subWord === 'highlight' ? ', spoken word highlighted' : '')
+      + '. Use the same in your editor.';
   }
   function renderReport() {
     if (!report) return;
@@ -3372,7 +3481,7 @@ Try it this Sunday
       headShOn: false, headOlOn: false,
       subFont: 'grotesk', subWeight: 800, subSize: 42, subColor: '#ffffff', subY: 1540, subWidth: 760,
       subBoxOn: true, subBoxColor: '#000000', subBoxOpacity: 100, subBoxPadding: 36, subBoxRadius: 18,
-      subShOn: false, subOlOn: false,
+      subShOn: false, subOlOn: false, subWord: 'colour', subWordColor: '#ffd400',
       anim: 'slideUp', delay: 0.2, duration: 0.8, easing: 'out',
       endCardAt: 21.9, manual: {}, zone: 'off'
     });
@@ -3509,7 +3618,11 @@ Try it this Sunday
           bottom_edge_y_px: state.subY, width_px: state.subWidth, centre_x_px: W / 2,
           box: state.subBoxOn ? { color: state.subBoxColor, opacity_pct: state.subBoxOpacity, padding_px: state.subBoxPadding, radius_px: state.subBoxRadius } : null,
           shadow: state.subShOn ? { color: state.subShColor, opacity_pct: state.subShOpacity, blur_px: state.subShBlur, distance_px: state.subShDist } : null,
-          outline: state.subOlOn ? { color: state.subOlColor, width_px: state.subOlWidth } : null
+          outline: state.subOlOn ? { color: state.subOlColor, width_px: state.subOlWidth } : null,
+          spoken_word: state.subWord === 'off' ? null : {
+            style: state.subWord, color: state.subWordColor, scale_pct: state.subWord === 'scale' ? 125 : 100,
+            timing: 'block time split by letters'
+          }
         }
       } : null,
       headline: state.headOn ? {
@@ -3557,13 +3670,30 @@ Try it this Sunday
   // ---------- Welcome (screen 00) ----------
   // Shown before the app when nothing is loaded, and again after New check.
   const hasWork = () => !!(state.bg || state.bgType);
-  let introTimer = 0;
+  let introTimer = 0, leaveTimer = 0;
   function showWelcome(on) {
     // With a video or the sample loaded, the main button goes back to it instead of starting over.
     if (on) $('wStart').textContent = hasWork() ? 'Back to your check' : 'Start a check';
     // Entrance each time the welcome opens (not when it is already open), and only when motion is allowed.
     const opening = on && !document.body.classList.contains('show-welcome');
-    if (opening && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const closing = !on && document.body.classList.contains('show-welcome');
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Exit: fade the welcome out and bring the app in gently, so the check does not appear all at once.
+    if (closing && motion) {
+      const w = $('welcome');
+      clearTimeout(leaveTimer);
+      w.classList.remove('leaving', 'intro');
+      document.body.classList.remove('app-intro');
+      void w.offsetWidth; // restart the animations
+      w.classList.add('leaving');
+      document.body.classList.add('app-intro');
+      leaveTimer = setTimeout(() => {
+        w.classList.remove('leaving');
+        document.body.classList.remove('app-intro');
+      }, 1300);
+    }
+    if (opening) { clearTimeout(leaveTimer); $('welcome').classList.remove('leaving'); document.body.classList.remove('app-intro'); }
+    if (opening && motion) {
       const w = $('welcome');
       clearTimeout(introTimer);
       w.classList.remove('intro');
@@ -3726,6 +3856,7 @@ Try it this Sunday
   bindSeg('alignCtrl', 'align', String, renderText);
   bindSeg('caseCtrl', 'textCase', String, renderText);
   bindSeg('subWeightCtrl', 'subWeight', Number, renderSubStyle);
+  bindSeg('subWordCtrl', 'subWord', String, () => { renderSubWordControls(); renderSubStyle(); shownSub = null; draw(); });
   bindSeg('animCtrl', 'anim', String, () => { renderControls(); previewEntrance(); });
   bindSeg('dirCtrl', 'dir', String, previewEntrance);
   bindSeg('easeCtrl', 'easing', String, () => { renderControls(); renderCurve(); draw(); });
@@ -3747,6 +3878,17 @@ Try it this Sunday
   bindColor('boxPick', 'boxHex', 'boxChip', 'boxColor', renderText);
   bindColor('subColorPick', 'subColorHex', 'subColorChip', 'subColor', renderSubStyle);
   bindColor('subBoxPick', 'subBoxHex', 'subBoxChip', 'subBoxColor', renderSubStyle);
+  bindColor('subWordPick', 'subWordHex', 'subWordChip', 'subWordColor', renderSubStyle);
+  function renderSubWordControls() {
+    const m = state.subWord;
+    setSeg('subWordCtrl', m);
+    $('subWordColorRow').classList.toggle('hidden', m === 'off');
+    $('subWordPick').value = state.subWordColor; $('subWordHex').value = state.subWordColor.toUpperCase();
+    $('subWordChip').style.background = state.subWordColor;
+    $('subWordHint').textContent = m === 'off' ? 'The whole block shows at once.'
+      : 'The spoken word lights up. Word times come from the block time, split by letters, so they are close, not exact.'
+        + (m === 'scale' ? ' The check measures each block with every word 125% larger.' : '');
+  }
 
   function bindPos(id, key, max) {
     $(id).addEventListener('change', (e) => {
