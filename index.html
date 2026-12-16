@@ -163,9 +163,22 @@
     display: flex; align-items: center; justify-content: center;
     padding: 24px 48px;
   }
-  /* Dark mode: a neutral near-black around the video, as in video editors (since 16.12.2026). A tinted or light
-     surround changes how the video looks. Light mode keeps the theme. The empty upload frame is interface. */
-  :root:not([data-theme="light"]) body:not(.empty) .canvas { background: #131212; }
+  /* The stage card (video and timeline) is a neutral near-black in both themes, as in video editors
+     (since 16.12.2026). A tinted or light surround changes how the video looks. The empty upload frame
+     is interface, so it follows the theme. In light mode the stage uses the dark theme values. */
+  body:not(.empty) .stage { background: #131212; border-color: rgba(255, 255, 255, 0.14); }
+  :root[data-theme="light"] body:not(.empty) .stage {
+    color-scheme: dark;
+    --bg-field: #2A2656;
+    --line: #2C2858;
+    --line-strong: #403B75;
+    --text: #FFFFFF;
+    --text-dim: #A3A0C2;
+    --text-accent: #7C8CFF;
+    --info: #A3A0C2;
+    --light: #D9D9D9;
+    --light-ink: #000000;
+  }
   .frame-wrap { position: relative; flex: none; --s: 1; }
   .frame {
     position: absolute; left: 0; top: 0;

@@ -11,7 +11,7 @@ Praca na zaliczenie kursu Product Lab AI (poziom Freestyle). Termin: 16.12.2026,
 ## Gdzie co jest
 
 - Aplikacja: jeden plik `index.html`, fonty w `fonts/`, zdjęcie przykładu w `sample/`.
-- Kopie starych wersji: `index_v1.html` … `index_v47.html`. Następna wolna: `index_v48.html`.
+- Kopie starych wersji: `index_v1.html` … `index_v50.html` (v50 zrobiła inna sesja przed v48 i v49). Następna wolna: `index_v51.html`.
 - Landing: `landing/index.html` (osobna strona marki).
 - Repo: prywatne `HannaDab-design/safeframe` na GitHubie, gałąź `main`.
 - Strona: https://safeframe-vert.vercel.app (każdy push na `main` ją aktualizuje). `.vercelignore` ukrywa `CLAUDE.md`, `PLAN.md`, `index_vN.html`, `test-napisy.srt`.

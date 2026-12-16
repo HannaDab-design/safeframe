@@ -17,7 +17,7 @@ The app is called **SafeFrame** (top bar and browser tab title). Every change mu
 | --- | --- | --- | --- |
 | App background | `#141229` | `#F7F6F4` | `--bg-app` |
 | Solid panels | `#1C1A33` | `#FFFFFF` | `--bg-panel` |
-| Around the video (stage, video loaded) | `#131212` | theme (`--bg-glass`) | in `.canvas` rule |
+| Stage card: video and timeline (video loaded) | `#131212` | `#131212` | in `.stage` rule |
 | Cards (glass in dark) | white 6% | `#FFFFFF` | `--bg-glass` |
 | Rows in cards | white 7% | `#F7F6F4` | `--bg-row` |
 | Inputs, inactive pills, tab track | `#2A2656` | `#EFEEEA` | `--bg-field` |
@@ -47,7 +47,7 @@ Dark is "dark navy" (Figma frame `Components – dark navy`, node 61:91). Since 
 - **Violet only in the big mark on the welcome drop card** (and video boards). The logo in the top bars (landing, welcome, app) is one colour: the text colour (white in dark, black in light).
 - No other accent colours. No gradients in the app (except the hard-edged slider fill). No glows, no grid backgrounds, no emojis, no decorations.
 - The video frame shows the video as it is: it never changes with the theme (dark video stays dark in light mode). The empty upload frame is interface, so it follows the theme.
-- In dark mode the area around the loaded video is a neutral near-black `#131212`, as in video editors (Premiere): a tinted surround changes how the video looks. In light mode it follows the theme (a dark block in a light app looked wrong, decision 16.12.2026).
+- The stage card (the video and the timeline under it) is a neutral near-black `#131212` in both themes, as in video editors (Premiere) and YouTube Studio: a tinted or light surround changes how the video looks (decision 16.12.2026). In light mode the stage uses the dark theme values (labels 250 / 340, frame edge, time, timeline), so they stay readable.
 
 ### Effects (the only exceptions)
 
