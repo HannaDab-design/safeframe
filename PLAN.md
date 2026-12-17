@@ -152,8 +152,62 @@ Zrobione 15.12: commit i push, logo jak na landingu, reguły z pliku napisów, o
 - Własne limity reguł, raport do druku.
 - Przytnij / dopasuj dla filmu poziomego.
 - Strefy platform porównane ze zrzutami z telefonu.
-- Z dawnego planu edytora (warstwy tekstu, animacje wyjścia, pisanie litera po literze, zapisane style, dwa podglądy): odłożone. To kierunek edytora, nie audytora.
+- Edytor: osobny plan niżej („Edytor – plan po zaliczeniu”).
 - Ekran powitalny: puste miejsce pod treścią na wysokim ekranie (najpierw projekt w Figmie).
+
+## Edytor – plan po zaliczeniu
+
+Decyzja Hanny 16.12.2026: docelowo SafeFrame ma być edytorem, nie tylko audytorem. Przed zaliczeniem żadnych funkcji edytora.
+
+### Pomysł
+
+Sprawdzenie zostaje sercem aplikacji. Edytor poprawia to, co znalazło sprawdzenie. Tego nie ma CapCut ani Premiere: tam montujesz, ale nikt Ci nie mówi, co jest źle i w której sekundzie. Kolejność pracy: wczytaj → sprawdź → popraw jednym kliknięciem albo ręcznie → sprawdź jeszcze raz → pobierz.
+
+### Co już jest
+
+- Podgląd 9:16 z napisami i nagłówkiem, strefy platform, oś czasu.
+- Styl tekstu: font (też własny plik), rozmiar, grubość, kolor, wyróżnienie słów, tło, cień, obrys.
+- Wejście nagłówka: 4 rodzaje, czas, opóźnienie, 5 krzywych.
+- Raport z sekundą każdego problemu i zdaniem „jak poprawić”.
+- Export for editing: oczyszczony `.srt` i `safeframe.json` z liczbami stylu.
+
+### Etapy (po kolei, każdy działa sam)
+
+1. **Edycja napisów w aplikacji.** Lista bloków: zmiana tekstu, początku i końca, dodanie i usunięcie bloku, podział i złączenie. Klik w blok przewija film do jego sekundy. Raport liczy się od nowa po każdej zmianie. Pobierz poprawiony `.srt`. Bez pliku napisów: wpisz napisy od zera.
+2. **Przyciski „Fix” w raporcie.** Przy problemie przycisk, który go poprawia:
+   - „Block too long” → podział na dwa bloki po 3–8 słów;
+   - „Too few words” → złączenie z następnym blokiem;
+   - „Blocks overlap” → koniec bloku przed startem następnego;
+   - „On screen too briefly” → dłuższy blok albo złączenie;
+   - „Subtitle / Headline outside safe frame” → przesunięcie tekstu do ramki;
+   - „Text too small” → 24 px;
+   - „Subtitle after the video ends” → usunięcie albo przycięcie bloku.
+   Każda poprawka da się cofnąć (Undo).
+3. **Więcej tekstu i animacji.** Kilka warstw tekstu (hook, dopisek, CTA na planszy), animacja wyjścia, pisanie litera po literze, słowo po słowie jak w napisach na TikToku, zapisane style do ponownego użycia.
+4. **Plansza końcowa w aplikacji.** Tekst i przycisk CTA na końcu filmu, długość od razu sprawdzana (1,5 s i więcej).
+5. **Zapis filmu.** Film z wtopionymi napisami, nagłówkiem i animacją, 1080 × 1920, MP4.
+
+### Co od czego zależy
+
+- Etap 2 potrzebuje etapu 1: przyciski „Fix” zmieniają te same bloki, które edytuje lista.
+- Etapy 3 i 4 nie zależą od 1–2, ale korzystają z cofania (Undo) z etapu 2.
+- Etap 5 potrzebuje stylów i animacji z etapów 3–4, żeby było co wtopić.
+- Przed etapem 1: podział `index.html` na mniejsze pliki (styl, sprawdzenie, edycja, raport). Jeden plik ma już prawie 4000 linii i każda zmiana jest ryzykowna.
+- Każdy nowy ekran najpierw w Figmie (design system v2), potem w kodzie.
+
+### Co jest trudne albo ryzykowne
+
+- **Zapis filmu w przeglądarce (etap 5).** Najtrudniejszy etap. Nagrywanie obrazu z przeglądarki działa wolno i różnie w Chrome, Safari i Firefoxie. Dźwięk trzeba złożyć osobno. Możliwe drogi: nagrywanie podglądu (proste, gorsza jakość) albo biblioteka do kodowania wideo w przeglądarce (lepsza jakość, duży plik do pobrania). Najpierw mała próba na krótkim filmie, potem decyzja.
+- **Dzielenie bloków (etap 2).** Gdzie przeciąć zdanie i jak podzielić czas, żeby brzmiało naturalnie. Zacząć od prostej zasady: po połowie słów, czas proporcjonalnie do liczby znaków. Użytkownik może potem poprawić ręcznie.
+- **Zakres.** Edytor łatwo rozrasta się w drugiego CapCuta. Zasada: dodajemy tylko to, co naprawia problem z raportu albo reguły ze standardu Shortów (`REGULY-SHORTY.md`).
+- **Telefon.** Edycja na telefonie jest dziś schowana. Lista bloków i przyciski „Fix” powinny działać na telefonie, zaawansowany styl i animacje mogą zostać na komputerze.
+- **Duże filmy.** Dziś film jest zapisany w przeglądarce (IndexedDB). Przy zapisie filmu (etap 5) potrzeba więcej pamięci, długie filmy mogą nie przejść.
+
+### Kiedy etap jest gotowy
+
+- Działa na komputerze i telefonie, w trybie jasnym i ciemnym, konsola czysta.
+- Raport liczy się od nowa po każdej zmianie, a werdykt dalej jest uczciwy.
+- Wygląd zgodny z `CLAUDE.md` (kolory, przyciski, fonty).
 
 ## Historia
 

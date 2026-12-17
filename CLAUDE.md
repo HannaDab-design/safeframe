@@ -9,7 +9,7 @@
 
 ## Design (SafeFrame design system v2)
 
-The app is called **SafeFrame** (top bar and browser tab title). Every change must keep this look. The source of truth is the Figma file "Kurs – SafeFrame", page `Design system v2 (06.12)`: screens 01–06 in dark and light, components in `Components – dark navy` and `Components – light warm`, variables in the collection `SafeFrame v2`. The colours are defined once as CSS variables in `index.html` (dark values in `:root`, light values in `[data-theme="light"]`); use the variables, don't add new colours. Never use CKEditor colours or materials.
+The app is called **SafeFrame** (top bar and browser tab title). Every change must keep this look. The source of truth is the Figma file "Kurs – SafeFrame", page `Design system v2 (06.12)`: screens 01–06 in dark and light, components in `Components – dark navy` and `Components – light warm`, variables in the collection `SafeFrame v2`. The colours are defined once as CSS variables in `index.html` (dark values in `:root`, light values in `[data-theme="light"]`); use the variables, don't add new colours.
 
 ### Colours
 
