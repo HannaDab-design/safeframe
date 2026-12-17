@@ -122,6 +122,7 @@
   .zone-status:empty { display: none; }
   .zone-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--accent); }
   .zone-status.bad::before { background: var(--warn); }
+  .zone-status.info::before { background: var(--info); }
 
   .theme-toggle {
     display: flex; gap: 0; padding: 3px; border-radius: 999px; background: var(--bg-field); flex: none;
@@ -818,7 +819,7 @@
     .m-play { display: inline-block; min-width: 76px; }
     .legend { display: none; }
     .time { min-width: 0; }
-    .edge-label { display: none; }
+    .edge-label, .safe-box span { display: none; }
     .dropzone { padding: 12px; }
     .dropzone h3 { font-size: 16px; }
     .dropzone .formats { margin-bottom: 16px; }
@@ -875,7 +876,7 @@
         <div class="w-steps">
           <div class="w-step"><span class="n">01</span><b>Add</b><span>Vertical video + subtitles</span></div>
           <div class="w-step"><span class="n">02</span><b>Check</b><span>Issues at the exact second</span></div>
-          <div class="w-step"><span class="n">03</span><b>Pass</b><span>Fix it and post</span></div>
+          <div class="w-step"><span class="n">03</span><b>Pass</b><span>Review the checklist, then post</span></div>
         </div>
       </div>
       <div class="w-card" id="wCard" role="button" tabindex="0" aria-label="Drop a vertical video, or click to choose a file">
@@ -1029,8 +1030,8 @@
             <button class="btn light" id="verdictMainBtn">Check again</button>
             <button class="btn" id="downloadBtn">Download report</button>
           </div>
-          <button class="btn export-btn" id="exportBtn" title="Downloads a clean .srt and safeframe.json">Export for editing</button>
-          <p class="hint export-note">Clean subtitles (.srt) and safeframe.json with the settings SafeFrame checked. SafeFrame does not change your video. It checks it.</p>
+          <button class="btn export-btn" id="exportBtn" title="Downloads the subtitles (.srt) and safeframe.json">Export for editing</button>
+          <p class="hint export-note">Your subtitles as .srt (without formatting tags) and safeframe.json with the settings SafeFrame checked. SafeFrame does not change your video. It checks it.</p>
         </section>
         <section class="card">
           <div class="card-head"><h2 class="card-title" id="listTitle">Issues</h2><span class="count" id="listCount"></span></div>
@@ -1501,7 +1502,7 @@
       ['All text 24 px or larger', 'Auto'],
       ['One block on screen at a time', 'Auto'],
       ['Each block on screen 1 s or longer', 'Auto'],
-      ['One key word highlighted', 'Manual']
+      ['One key word highlighted (not the spoken word)', 'Manual']
     ]},
     { id: 'open', name: 'Opening', rules: [
       ['A person from the first frame, no intro', 'Manual'],
@@ -2215,6 +2216,14 @@
   }
   function loadBgFile(file) {
     if (!file) return;
+    // A wrong file picked on the welcome screen: say it there, next to the buttons, and keep the welcome open.
+    if (!isVideoFile(file) && !isImageFile(file) && document.body.classList.contains('show-welcome')) {
+      const n = $('wNote');
+      n.textContent = `SafeFrame cannot use “${file.name}”. Choose an MP4, MOV or WebM video.`; n.classList.add('warn');
+      clearTimeout(wNoteTimer);
+      wNoteTimer = setTimeout(() => { n.textContent = 'No account. Your files stay in this browser.'; n.classList.remove('warn'); }, 6000);
+      return;
+    }
     showWelcome(false);
     setStatus(baseStatus());
     if (isVideoFile(file)) canPlay(file).then(ok => {
@@ -2816,7 +2825,7 @@
     if (!state.subs || !state.subs.cues.length) return [];
     const key = JSON.stringify([state.subs.name, state.subs.cues.length, subsEnd(), state.subFont, customFamily, state.subWeight,
       state.subSize, state.subY, state.subWidth, state.subBoxOn, state.subBoxPadding, state.subOlOn, state.subOlWidth, state.subWord, fontEpoch]);
-    if (key === cueCache.key) return cueCache.list;
+    if (key === cueCache.key && cueCache.subs === state.subs) return cueCache.list;
     const sc = document.createElement('div');
     sc.className = 'sub-box measure';
     applySubStyle(sc);
@@ -2842,7 +2851,8 @@
       return { cue, rects, box: bounds(rects), lines, words: countWords(cue.text) };
     });
     sc.remove();
-    cueCache = { key, list };
+    // The subs object is part of the cache: a new file with the same name, block count and end must be measured again.
+    cueCache = { key, list, subs: state.subs };
     return list;
   }
   let fontEpoch = 0;
@@ -3013,9 +3023,13 @@
         times: both.map(x => x.c.cue.start), boxes: both.map(x => x.c.box),
         title: 'Blocks overlap', detail: `Two blocks on screen at once for ${w.d.toFixed(1)} s` + (both.length > 1 ? ` · ${both.length} blocks` : ''),
         label: `${w.d.toFixed(1)} s overlap`, fix: 'End each block before the next one starts.' }); }
-      const brief = cues.filter(c => c.cue.end - c.cue.start < 1 - 0.005);
-      if (brief.length) { const w = brief.slice().sort((p, q) => (p.cue.end - p.cue.start) - (q.cue.end - q.cue.start))[0];
-        const sec = (w.cue.end - w.cue.start).toFixed(1);
+      // Time on screen: a block that runs past the end of the video is seen only until the video ends.
+      // Blocks that start after the end are reported once, as "Subtitle after the video ends".
+      const vEnd = videoDur() || Infinity;
+      const shown = (c) => Math.min(c.cue.end, vEnd) - c.cue.start;
+      const brief = cues.filter(c => c.cue.start < vEnd - 0.05 && shown(c) < 1 - 0.005);
+      if (brief.length) { const w = brief.slice().sort((p, q) => shown(p) - shown(q))[0];
+        const sec = shown(w).toFixed(1);
         add({ key: 'cue-brief', group: 'Subtitles', el: 'sub', times: brief.map(c => c.cue.start), boxes: brief.map(c => c.box),
         title: 'On screen too briefly', detail: `On screen ${sec} s, minimum 1 s` + (brief.length > 1 ? ` · ${brief.length} blocks` : ''),
         label: `${sec} s · min 1 s`, fix: 'Keep it on screen 1 s or longer, or join it with the next block.' }); }
@@ -3257,9 +3271,13 @@
     if (!inReport() || !report || !hasText) { zw.textContent = ''; zw.classList.remove('bad'); return; }
     const covered = Object.entries(ZONES).filter(([id]) => (zoneResults[id] || []).length).map(([, z]) => z.short);
     const outside = report.issues.some(i => i.key === 'safe-head' || i.key === 'safe-subs');
+    // Safe zones clear but other issues (words, timing): grey dot, so the bar does not say "all good" next to Needs fixes.
+    const other = !covered.length && !outside && report.issues.length > 0;
     zw.classList.toggle('bad', covered.length > 0 || outside);
+    zw.classList.toggle('info', other);
     zw.textContent = covered.length ? 'Covered: ' + covered.join(', ')
       : outside ? 'Outside safe frame'
+      : other ? 'Safe zones clear · other issues in the report'
       : 'Safe zones clear: YouTube, TikTok, Reels';
   }
 
@@ -3423,6 +3441,9 @@
       'textCase', 'boxWidth', 'x', 'y', 'boxOn', 'boxColor', 'boxOpacity', 'boxPadding', 'boxRadius',
       'headShOn', 'headOlOn', 'anim', 'dir', 'duration', 'delay', 'easing', 'strength'];
     set(Object.fromEntries(headKeys.map(k => [k, Array.isArray(DEFAULTS[k]) ? [] : DEFAULTS[k]])));
+    // The subtitle style too, so nothing from the sample or an earlier check stays (decision 17.12.2026).
+    const subKeys = Object.keys(DEFAULTS).filter(k => /^sub[A-Z]/.test(k) && k !== 'subAdvancedOpen');
+    set(Object.fromEntries(subKeys.map(k => [k, DEFAULTS[k]])));
     shownSub = null;
     time = 0; parked = true;
   }
@@ -3569,7 +3590,8 @@ Try it this Sunday
     ];
     if (r.issues.length) {
       lines.push('Issues');
-      for (const i of r.issues) {
+      // Same order as on screen: grouped by File, Safe zones, Subtitles, End card.
+      for (const i of GROUP_ORDER.flatMap(g => r.issues.filter(x => x.group === g)).concat(r.issues.filter(x => !GROUP_ORDER.includes(x.group)))) {
         lines.push(`- ${i.t === null ? '      ' : fmtTimeT(i.t)}  ${i.title}: ${i.detail}` + (i.times.length > 1 ? ` (at ${i.times.map(fmtTimeT).join(', ')})` : ''));
         if (i.fix) lines.push(`         Fix: ${i.fix}`);
       }
@@ -3580,7 +3602,7 @@ Try it this Sunday
     lines.push('', 'Info');
     for (const i of r.info) lines.push(`- ${i.title}: ${i.detail}`);
     lines.push('', 'Before you post');
-    for (const c of checklistItems()) lines.push(`[${c.on ? 'x' : ' '}] ${c.text} (${c.auto ? 'Auto' : 'Manual'})`);
+    for (const c of checklistItems()) lines.push(`[${c.on ? 'x' : ' '}] ${c.text} (${c.tag || (c.auto ? 'Auto' : 'Manual')})`);
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -3663,7 +3685,7 @@ Try it this Sunday
     saveFile('safeframe.json', exportJson(), 'application/json');
     const srt = cleanSrt();
     // A short pause, so the browser accepts the second file.
-    if (srt) setTimeout(() => saveFile(base + '-clean.srt', srt, 'application/x-subrip'), 300);
+    if (srt) setTimeout(() => saveFile(base + '-safeframe.srt', srt, 'application/x-subrip'), 300);
   });
 
   // ---------- End card ----------
